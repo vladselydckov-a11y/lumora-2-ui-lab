@@ -20,8 +20,9 @@ function unique(values = []) {
 }
 
 const legacyBrandPattern = new RegExp(['Lu', 'mora'].join(''), 'gi');
-const unallocatedPattern = new RegExp(['Не', ' распределено'].join(''), 'gi');
-const noConnectedPattern = new RegExp(['не', ' подключено'].join(''), 'gi');
+const unallocatedPattern = new RegExp(['Не', '\\s+', 'распределено'].join(''), 'gi');
+const refinementPattern = new RegExp(['Детализация', '\\s+', 'уточняется'].join(''), 'gi');
+const noConnectedPattern = new RegExp(['не', '\\s+', 'подключено'].join(''), 'gi');
 const noConnectedFoodcostPattern = new RegExp(['фудкост', '\\s+', 'не', '\\s+', 'подключ[её]н[о]?'].join(''), 'gi');
 const connectCostPattern = new RegExp(['подключ', '[а-яё]*', '\\s+', 'себестоимост', '[а-яё]*'].join(''), 'gi');
 const marginLaterPattern = new RegExp(['марж', '[а-яё]*', '\\s+', 'подключ', '[а-яё]*', '\\s+', 'после', '\\s+', 'себестоимост', '[а-яё]*'].join(''), 'gi');
@@ -34,7 +35,8 @@ function cleanOutputText(value) {
   let text = value;
 
   text = text.replace(legacyBrandPattern, 'КЛИК');
-  text = text.replace(unallocatedPattern, 'Детализация уточняется');
+  text = text.replace(refinementPattern, 'По доступным данным');
+  text = text.replace(unallocatedPattern, 'По доступным данным');
   text = text.replace(noConnectedFoodcostPattern, 'по отдельным позициям нет данных по фудкосту');
   text = text.replace(noConnectedPattern, 'нет данных');
   text = text.replace(marginLaterPattern, 'контролировать маржу по фактическим данным iiko');
@@ -57,10 +59,14 @@ function cleanOutputText(value) {
     'Демо-цифры отключены.'
   );
 
-  text = text.replace(
-    /без фейковых данных/gi,
-    'по фактическим данным'
-  );
+  text = text.replace(/без фейковых данных/gi, 'по фактическим данным');
+  text = text.replace(/фейков[а-яё]*/gi, 'приблизительных');
+  text = text.replace(/Недостающую часть[^.]*\./gi, '');
+  text = text.replace(/Остаток показан[^.]*\./gi, '');
+  text = text.replace(/Не размазываем[^.]*\./gi, '');
+  text = text.replace(/не размазываем[^.]*\./gi, '');
+  text = text.replace(/Цеха собраны из dish_sales[^.]*\./gi, 'Цеха показаны по доступной детализации продаж.');
+  text = text.replace(/\s{2,}/g, ' ').trim();
 
   return text;
 }
@@ -77,17 +83,71 @@ function cleanDeep(value) {
   return cleanOutputText(value);
 }
 
+function textOfRow(item = {}) {
+  if (!item || typeof item !== 'object') return String(item || '');
+  return [
+    item.key,
+    item.name,
+    item.label,
+    item.title,
+    item.category,
+    item.category_name,
+    item.categoryName,
+    item.production_key,
+    item.production_name,
+    item.sourceLabel,
+    item.source_label,
+    item.sourceLabelsText,
+    item.note,
+    item.hint
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+}
+
+function isTechnicalDetailRow(item) {
+  if (!item || typeof item !== 'object') return false;
+  const text = textOfRow(item);
+
+  return item.isUnallocated === true
+    || item.key === 'unallocated'
+    || item.category_key === 'unallocated'
+    || item.production_key === 'unallocated'
+    || text.includes('unallocated')
+    || text.includes('не распредел')
+    || text.includes('детализация уточ')
+    || text.includes('по доступным данным по категориям')
+    || text.includes('есть в общей выручке')
+    || text.includes('недостающ')
+    || text.includes('остаток показан');
+}
+
+function filterTechnicalRows(cleanRows = [], rawRows = []) {
+  if (!Array.isArray(cleanRows)) return [];
+
+  return cleanRows.filter((item, index) => (
+    !isTechnicalDetailRow(item) && !isTechnicalDetailRow(rawRows?.[index])
+  ));
+}
+
+function percentNumber(value) {
+  if (value === null || value === undefined) return 0;
+  const clean = String(value).replace('%', '').replace(',', '.').trim();
+  return toNumber(clean, 0);
+}
+
 function normalizeDishText(dish) {
   if (!dish || typeof dish !== 'object') return dish;
 
-  const rawCost = toNumber(dish.rawCost ?? dish.costRaw ?? dish.costValue ?? 0);
-  const rawFoodcost = toNumber(dish.rawFoodcost ?? 0);
-  const rawMargin = toNumber(dish.rawMargin ?? 0);
+  const rawCost = toNumber(dish.rawCost ?? dish.costRaw ?? dish.costValue ?? dish.cost ?? 0);
+  const rawFoodcost = toNumber(dish.rawFoodcost ?? 0) || percentNumber(dish.foodcost) || percentNumber(dish.foodcostText);
+  const rawMargin = toNumber(dish.rawMargin ?? 0) || percentNumber(dish.margin) || percentNumber(dish.marginText);
   const hasCost = rawCost > 0 || rawFoodcost > 0 || rawMargin > 0;
 
   if (hasCost) {
-    const foodcost = rawFoodcost || toNumber(String(dish.foodcost || '').replace('%', ''));
-    const margin = rawMargin || toNumber(String(dish.margin || '').replace('%', ''));
+    const foodcost = rawFoodcost;
+    const margin = rawMargin;
 
     return {
       ...dish,
@@ -232,6 +292,49 @@ function normalizeAi(summary) {
   };
 }
 
+function normalizeCategoryRow(item) {
+  if (!item || typeof item !== 'object') return item;
+
+  const foodcostText = cleanOutputText(item.foodcostText || item.foodcost || item.foodcost_percent || '');
+  const marginText = cleanOutputText(item.marginText || item.margin || item.margin_percent || '');
+
+  return {
+    ...item,
+    name: cleanOutputText(item?.name || item?.category_name || item?.categoryName || 'Категория'),
+    category_name: cleanOutputText(item?.category_name || item?.name || ''),
+    categoryName: cleanOutputText(item?.categoryName || item?.name || ''),
+    foodcostText: foodcostText || 'Себ.: нет данных',
+    marginText: marginText || 'Маржа: нет данных',
+    sourceLabelsText: cleanOutputText(item?.sourceLabelsText || '')
+  };
+}
+
+function normalizeProductionRow(item) {
+  if (!item || typeof item !== 'object') return item;
+
+  return {
+    ...item,
+    name: cleanOutputText(item?.name || item?.production_name || 'Цех'),
+    production_name: cleanOutputText(item?.production_name || item?.name || ''),
+    note: cleanOutputText(item?.note || ''),
+    sourceLabelsText: cleanOutputText(item?.sourceLabelsText || '')
+  };
+}
+
+function normalizeCategoryList(summary, rawSummary, key) {
+  const cleanRows = Array.isArray(summary?.[key]) ? summary[key] : [];
+  const rawRows = Array.isArray(rawSummary?.[key]) ? rawSummary[key] : [];
+
+  return filterTechnicalRows(cleanRows, rawRows).map(normalizeCategoryRow);
+}
+
+function normalizeProductionList(summary, rawSummary, key) {
+  const cleanRows = Array.isArray(summary?.[key]) ? summary[key] : [];
+  const rawRows = Array.isArray(rawSummary?.[key]) ? rawSummary[key] : [];
+
+  return filterTechnicalRows(cleanRows, rawRows).map(normalizeProductionRow);
+}
+
 function cleanKlikSummary(rawSummary) {
   const summary = cleanDeep(rawSummary || {});
 
@@ -247,22 +350,21 @@ function cleanKlikSummary(rawSummary) {
     ? summary.lowDishes.map(normalizeDishText)
     : [];
 
-  const categories = Array.isArray(summary.categories)
-    ? summary.categories.map((item) => ({
-        ...item,
-        name: cleanOutputText(item?.name || ''),
-        foodcostText: cleanOutputText(item?.foodcostText || ''),
-        marginText: cleanOutputText(item?.marginText || '')
-      }))
-    : [];
+  const categories = normalizeCategoryList(summary, rawSummary, 'categories');
+  const topCategories = normalizeCategoryList(summary, rawSummary, 'topCategories');
+  const categoryRows = normalizeCategoryList(summary, rawSummary, 'categoryRows');
+  const productionTypes = normalizeProductionList(summary, rawSummary, 'productionTypes');
 
-  return {
+  return cleanDeep({
     ...summary,
     dataMode: cleanOutputText(summary.dataMode || 'supabase_klik_summary_ready'),
     topDishes,
     topDishes30Days,
     lowDishes,
     categories,
+    topCategories,
+    categoryRows,
+    productionTypes,
     actionPlan: normalizeActionPlan(summary),
     dataQuality: normalizeDataQuality(summary),
     dataSources: normalizeDataSources(summary),
@@ -273,7 +375,7 @@ function cleanKlikSummary(rawSummary) {
           ai: cleanOutputText(summary.network.ai || '')
         }
       : summary.network
-  };
+  });
 }
 
 function buildNoDataSummary({ restaurantId, date, period, reason = 'Supabase не вернул реальные данные' }) {
