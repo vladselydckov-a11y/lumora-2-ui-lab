@@ -237,7 +237,7 @@ function buildCustomers(customers) {
       walletBalance: toNumber(row.wallet_balance),
       walletBalanceText: money(row.wallet_balance),
       loadedAt: row.loaded_at,
-      raw: row.raw || null
+      raw: null
     }))
     .sort((a, b) => b.walletBalance - a.walletBalance)
     .slice(0, 50);
@@ -258,7 +258,7 @@ function buildPrograms(programs) {
     serviceFrom: row.service_from,
     serviceTo: row.service_to,
     loadedAt: row.loaded_at,
-    raw: row.raw || null
+    raw: null
   }));
 }
 
