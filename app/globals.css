@@ -387,8 +387,8 @@ button { cursor: pointer; }
 }
 
 /* ================================
-   DESIGN PACK 1 вЂ” Penguin Blue Light UI
-   Р¦РµР»СЊ: Р±РµР»С‹Р№ С„РѕРЅ + СЃРїРѕРєРѕР№РЅС‹Рµ СЃРёРЅРёРµ РІРёРґР¶РµС‚С‹, С‚РµРјРЅСѓСЋ С‚РµРјСѓ РЅРµ Р»РѕРјР°РµРј.
+   DESIGN PACK 1 РІР‚вЂќ Penguin Blue Light UI
+   Р В¦Р ВµР В»РЎРЉ: Р В±Р ВµР В»РЎвЂ№Р в„– РЎвЂћР С•Р Р… + РЎРѓР С—Р С•Р С”Р С•Р в„–Р Р…РЎвЂ№Р Вµ РЎРѓР С‘Р Р…Р С‘Р Вµ Р Р†Р С‘Р Т‘Р В¶Р ВµРЎвЂљРЎвЂ№, РЎвЂљР ВµР СР Р…РЎС“РЎР‹ РЎвЂљР ВµР СРЎС“ Р Р…Р Вµ Р В»Р С•Р СР В°Р ВµР С.
 ================================ */
 :root {
   --panel: rgba(15, 22, 35, 0.84);
@@ -441,7 +441,7 @@ body[data-theme="light"] {
   box-shadow: 0 24px 80px rgba(15, 40, 90, 0.10);
 }
 
-/* Р§РёСЃС‚С‹Р№ РІРµСЂС…: РјРµРЅСЊС€Рµ С€СѓРјР°, Р±РѕР»СЊС€Рµ РІРѕР·РґСѓС…Р° */
+/* Р В§Р С‘РЎРѓРЎвЂљРЎвЂ№Р в„– Р Р†Р ВµРЎР‚РЎвЂ¦: Р СР ВµР Р…РЎРЉРЎв‚¬Р Вµ РЎв‚¬РЎС“Р СР В°, Р В±Р С•Р В»РЎРЉРЎв‚¬Р Вµ Р Р†Р С•Р В·Р Т‘РЎС“РЎвЂ¦Р В° */
 :root[data-theme="light"] .topbar {
   background: rgba(255, 255, 255, 0.92);
   border-bottom: 1px solid rgba(16, 75, 160, 0.08);
@@ -466,7 +466,7 @@ body[data-theme="light"] {
   box-shadow: 0 10px 28px rgba(13, 112, 231, 0.20);
 }
 
-/* Р“Р»Р°РІРЅС‹Рµ РІРёРґР¶РµС‚С‹: РїРёРЅРіРІРёРЅСЊСЏ СЃРёРЅСЏСЏ РіР°РјРјР° */
+/* Р вЂњР В»Р В°Р Р†Р Р…РЎвЂ№Р Вµ Р Р†Р С‘Р Т‘Р В¶Р ВµРЎвЂљРЎвЂ№: Р С—Р С‘Р Р…Р С–Р Р†Р С‘Р Р…РЎРЉРЎРЏ РЎРѓР С‘Р Р…РЎРЏРЎРЏ Р С–Р В°Р СР СР В° */
 :root[data-theme="light"] .hero-card,
 :root[data-theme="light"] .stat-card,
 :root[data-theme="light"] .panel,
@@ -525,7 +525,7 @@ body[data-theme="light"] {
   color: #b9dcff;
 }
 
-/* Р’РЅСѓС‚СЂРµРЅРЅРёРµ СЃС‚СЂРѕРєРё РЅР° РєР°СЂС‚РѕС‡РєР°С… */
+/* Р вЂ™Р Р…РЎС“РЎвЂљРЎР‚Р ВµР Р…Р Р…Р С‘Р Вµ РЎРѓРЎвЂљРЎР‚Р С•Р С”Р С‘ Р Р…Р В° Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР С”Р В°РЎвЂ¦ */
 :root[data-theme="light"] .event-row,
 :root[data-theme="light"] .insight-row,
 :root[data-theme="light"] .plan-row,
@@ -542,7 +542,7 @@ body[data-theme="light"] {
   border-color: rgba(188, 218, 255, 0.13);
 }
 
-/* РњР°Р»РµРЅСЊРєРёРµ РєР°СЂС‚РѕС‡РєРё РІ Р°РґРјРёРЅРєРµ/РєР°Р±РёРЅРµС‚Рµ */
+/* Р СљР В°Р В»Р ВµР Р…РЎРЉР С”Р С‘Р Вµ Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР С”Р С‘ Р Р† Р В°Р Т‘Р СР С‘Р Р…Р С”Р Вµ/Р С”Р В°Р В±Р С‘Р Р…Р ВµРЎвЂљР Вµ */
 .mini-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -620,7 +620,7 @@ body[data-theme="light"] {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 24px rgba(18, 61, 130, 0.12);
 }
 
-/* Р¤РѕСЂРјС‹: С‡РёС‚Р°РµРјС‹Р№ С‚РµРєСЃС‚, Р±РµР· Р±РµР»РѕРіРѕ РЅР° Р±РµР»РѕРј */
+/* Р В¤Р С•РЎР‚Р СРЎвЂ№: РЎвЂЎР С‘РЎвЂљР В°Р ВµР СРЎвЂ№Р в„– РЎвЂљР ВµР С”РЎРѓРЎвЂљ, Р В±Р ВµР В· Р В±Р ВµР В»Р С•Р С–Р С• Р Р…Р В° Р В±Р ВµР В»Р С•Р С */
 :root[data-theme="light"] input,
 :root[data-theme="light"] select,
 :root[data-theme="light"] textarea,
@@ -639,7 +639,7 @@ body[data-theme="light"] {
   color: #061a3a;
 }
 
-/* РЎРµС‚РєР° СЃС‚Р°С‚РёСЃС‚РёРєРё: СЃРїРѕРєРѕР№РЅРѕ Рё СЂРѕРІРЅРѕ */
+/* Р РЋР ВµРЎвЂљР С”Р В° РЎРѓРЎвЂљР В°РЎвЂљР С‘РЎРѓРЎвЂљР С‘Р С”Р С‘: РЎРѓР С—Р С•Р С”Р С•Р в„–Р Р…Р С• Р С‘ РЎР‚Р С•Р Р†Р Р…Р С• */
 .stat-grid { gap: 12px; }
 :root[data-theme="light"] .stat-card {
   min-height: 124px;
@@ -656,7 +656,7 @@ body[data-theme="light"] {
 }
 :root[data-theme="light"] .sparkline { color: #b9dcff; opacity: 0.72; }
 
-/* РђРґРјРёРЅСЃРєР°СЏ РїР°РЅРµР»СЊ: РІС‹РіР»СЏРґРёС‚ РєР°Рє РѕС‚РґРµР»СЊРЅС‹Р№ РєР°Р±РёРЅРµС‚, Р° РЅРµ СЃР»СѓС‡Р°Р№РЅР°СЏ РІРєР»Р°РґРєР° */
+/* Р С’Р Т‘Р СР С‘Р Р…РЎРѓР С”Р В°РЎРЏ Р С—Р В°Р Р…Р ВµР В»РЎРЉ: Р Р†РЎвЂ№Р С–Р В»РЎРЏР Т‘Р С‘РЎвЂљ Р С”Р В°Р С” Р С•РЎвЂљР Т‘Р ВµР В»РЎРЉР Р…РЎвЂ№Р в„– Р С”Р В°Р В±Р С‘Р Р…Р ВµРЎвЂљ, Р В° Р Р…Р Вµ РЎРѓР В»РЎС“РЎвЂЎР В°Р в„–Р Р…Р В°РЎРЏ Р Р†Р С”Р В»Р В°Р Т‘Р С”Р В° */
 :root[data-theme="light"] .content > .screen-stack > .panel:first-child,
 :root[data-theme="light"] .content .panel:first-child {
   border-radius: 28px;
@@ -679,7 +679,7 @@ body[data-theme="light"] {
 }
 .checkbox-grid input { width: 18px !important; height: 18px !important; }
 
-/* РњРѕР±РёР»СЊРЅС‹Рµ РїСЂР°РІРєРё */
+/* Р СљР С•Р В±Р С‘Р В»РЎРЉР Р…РЎвЂ№Р Вµ Р С—РЎР‚Р В°Р Р†Р С”Р С‘ */
 @media (max-width: 430px) {
   .lumora-shell { padding: 0; }
   .app-frame { width: 100%; min-height: 100vh; border-radius: 0; border-left: 0; border-right: 0; }
@@ -694,12 +694,12 @@ body[data-theme="light"] {
 }
 
 /* ================================
-   DESIGN PACK 1.1 вЂ” Readability Fix
-   Р§РёРЅРёРј РїРѕР»СЏ РІРІРѕРґР°, РІРєР»Р°РґРєРё Рё РєРѕРЅС‚СЂР°СЃС‚ РІ СЃРІРµС‚Р»РѕР№ СЃРёРЅРµР№ С‚РµРјРµ.
-   РўРµРјРЅСѓСЋ С‚РµРјСѓ РїРѕС‡С‚Рё РЅРµ С‚СЂРѕРіР°РµРј.
+   DESIGN PACK 1.1 РІР‚вЂќ Readability Fix
+   Р В§Р С‘Р Р…Р С‘Р С Р С—Р С•Р В»РЎРЏ Р Р†Р Р†Р С•Р Т‘Р В°, Р Р†Р С”Р В»Р В°Р Т‘Р С”Р С‘ Р С‘ Р С”Р С•Р Р…РЎвЂљРЎР‚Р В°РЎРѓРЎвЂљ Р Р† РЎРѓР Р†Р ВµРЎвЂљР В»Р С•Р в„– РЎРѓР С‘Р Р…Р ВµР в„– РЎвЂљР ВµР СР Вµ.
+   Р СћР ВµР СР Р…РЎС“РЎР‹ РЎвЂљР ВµР СРЎС“ Р С—Р С•РЎвЂЎРЎвЂљР С‘ Р Р…Р Вµ РЎвЂљРЎР‚Р С•Р С–Р В°Р ВµР С.
 ================================ */
 
-/* Р’РєР»Р°РґРєРё РІРЅСѓС‚СЂРё СЃРёРЅРёС… РєР°СЂС‚РѕС‡РµРє: РЅРµ С‡РµСЂРЅС‹Р№ С‚РµРєСЃС‚ РЅР° СЃРёРЅРµРј С„РѕРЅРµ */
+/* Р вЂ™Р С”Р В»Р В°Р Т‘Р С”Р С‘ Р Р†Р Р…РЎС“РЎвЂљРЎР‚Р С‘ РЎРѓР С‘Р Р…Р С‘РЎвЂ¦ Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР ВµР С”: Р Р…Р Вµ РЎвЂЎР ВµРЎР‚Р Р…РЎвЂ№Р в„– РЎвЂљР ВµР С”РЎРѓРЎвЂљ Р Р…Р В° РЎРѓР С‘Р Р…Р ВµР С РЎвЂћР С•Р Р…Р Вµ */
 :root[data-theme="light"] .period-switch {
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
   gap: 8px;
@@ -725,7 +725,7 @@ body[data-theme="light"] {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 8px 20px rgba(2, 20, 55, 0.14) !important;
 }
 
-/* Р¤РѕСЂРјС‹: РєР°Р¶РґС‹Р№ label РѕС‚РґРµР»СЊРЅС‹Рј Р±Р»РѕРєРѕРј, input РЅРµ РІСЂРµР·Р°РµС‚СЃСЏ РІ С‚РµРєСЃС‚ */
+/* Р В¤Р С•РЎР‚Р СРЎвЂ№: Р С”Р В°Р В¶Р Т‘РЎвЂ№Р в„– label Р С•РЎвЂљР Т‘Р ВµР В»РЎРЉР Р…РЎвЂ№Р С Р В±Р В»Р С•Р С”Р С•Р С, input Р Р…Р Вµ Р Р†РЎР‚Р ВµР В·Р В°Р ВµРЎвЂљРЎРѓРЎРЏ Р Р† РЎвЂљР ВµР С”РЎРѓРЎвЂљ */
 .panel label,
 .modal label,
 .control-screen label,
@@ -748,7 +748,7 @@ body[data-theme="light"] {
   letter-spacing: -0.01em;
 }
 
-/* РџРѕР»СЏ РІРІРѕРґР° РЅР° СЃРёРЅРµРј РІРёРґР¶РµС‚Рµ: С‡РёС‚Р°РµРјС‹Рµ, СЃ РЅРѕСЂРјР°Р»СЊРЅРѕР№ РІС‹СЃРѕС‚РѕР№ */
+/* Р СџР С•Р В»РЎРЏ Р Р†Р Р†Р С•Р Т‘Р В° Р Р…Р В° РЎРѓР С‘Р Р…Р ВµР С Р Р†Р С‘Р Т‘Р В¶Р ВµРЎвЂљР Вµ: РЎвЂЎР С‘РЎвЂљР В°Р ВµР СРЎвЂ№Р Вµ, РЎРѓ Р Р…Р С•РЎР‚Р СР В°Р В»РЎРЉР Р…Р С•Р в„– Р Р†РЎвЂ№РЎРѓР С•РЎвЂљР С•Р в„– */
 :root[data-theme="light"] .panel input:not([type="checkbox"]),
 :root[data-theme="light"] .panel select,
 :root[data-theme="light"] .panel textarea,
@@ -805,7 +805,7 @@ body[data-theme="light"] {
   background: #ffffff;
 }
 
-/* РЎС‚СЂРѕРєРё СЃ select СЃРїСЂР°РІР°: СЂРѕРІРЅР°СЏ СЃРµС‚РєР° Рё РїРµСЂРµРЅРѕСЃ РЅР° РјР°Р»РµРЅСЊРєРѕРј СЌРєСЂР°РЅРµ */
+/* Р РЋРЎвЂљРЎР‚Р С•Р С”Р С‘ РЎРѓ select РЎРѓР С—РЎР‚Р В°Р Р†Р В°: РЎР‚Р С•Р Р†Р Р…Р В°РЎРЏ РЎРѓР ВµРЎвЂљР С”Р В° Р С‘ Р С—Р ВµРЎР‚Р ВµР Р…Р С•РЎРѓ Р Р…Р В° Р СР В°Р В»Р ВµР Р…РЎРЉР С”Р С•Р С РЎРЊР С”РЎР‚Р В°Р Р…Р Вµ */
 .control-row {
   grid-template-columns: minmax(0, 1fr) minmax(132px, 174px);
   align-items: center;
@@ -825,7 +825,7 @@ body[data-theme="light"] {
   align-self: center;
 }
 
-/* РњР°Р»С‹Рµ РєРЅРѕРїРєРё РІ СЃРёРЅРµРј РєР°Р±РёРЅРµС‚Рµ: РЅРµ С‡РµСЂРЅС‹Рµ РЅР° С‚РµРјРЅРѕ-СЃРёРЅРµРј */
+/* Р СљР В°Р В»РЎвЂ№Р Вµ Р С”Р Р…Р С•Р С—Р С”Р С‘ Р Р† РЎРѓР С‘Р Р…Р ВµР С Р С”Р В°Р В±Р С‘Р Р…Р ВµРЎвЂљР Вµ: Р Р…Р Вµ РЎвЂЎР ВµРЎР‚Р Р…РЎвЂ№Р Вµ Р Р…Р В° РЎвЂљР ВµР СР Р…Р С•-РЎРѓР С‘Р Р…Р ВµР С */
 :root[data-theme="light"] .panel button:not(.primary-btn):not(.active),
 :root[data-theme="light"] .business-card button:not(.primary-btn),
 :root[data-theme="light"] .event-row button:not(.primary-btn),
@@ -844,7 +844,7 @@ body[data-theme="light"] {
   border-color: rgba(190, 222, 255, 0.28);
 }
 
-/* РћСЃРЅРѕРІРЅС‹Рµ РєРЅРѕРїРєРё РѕСЃС‚Р°РІР»СЏРµРј СЃРІРµС‚Р»Рѕ-РіРѕР»СѓР±С‹РјРё, РЅРѕ РґРµР»Р°РµРј С‚РµРєСЃС‚ СѓРІРµСЂРµРЅРЅС‹Рј */
+/* Р С›РЎРѓР Р…Р С•Р Р†Р Р…РЎвЂ№Р Вµ Р С”Р Р…Р С•Р С—Р С”Р С‘ Р С•РЎРѓРЎвЂљР В°Р Р†Р В»РЎРЏР ВµР С РЎРѓР Р†Р ВµРЎвЂљР В»Р С•-Р С–Р С•Р В»РЎС“Р В±РЎвЂ№Р СР С‘, Р Р…Р С• Р Т‘Р ВµР В»Р В°Р ВµР С РЎвЂљР ВµР С”РЎРѓРЎвЂљ РЎС“Р Р†Р ВµРЎР‚Р ВµР Р…Р Р…РЎвЂ№Р С */
 :root[data-theme="light"] .primary-btn,
 :root[data-theme="light"] .chat-input button {
   color: #061a3a !important;
@@ -857,7 +857,7 @@ body[data-theme="light"] {
   box-shadow: 0 12px 24px rgba(33, 128, 255, 0.22);
 }
 
-/* Р§СѓС‚СЊ СЃРїРѕРєРѕР№РЅРµРµ РєР°СЂС‚РѕС‡РєРё Рё С‚РµРєСЃС‚С‹, С‡С‚РѕР±С‹ РіР»Р°Р·Р° РЅРµ СЂР°Р·Р±РµРіР°Р»РёСЃСЊ */
+/* Р В§РЎС“РЎвЂљРЎРЉ РЎРѓР С—Р С•Р С”Р С•Р в„–Р Р…Р ВµР Вµ Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР С”Р С‘ Р С‘ РЎвЂљР ВµР С”РЎРѓРЎвЂљРЎвЂ№, РЎвЂЎРЎвЂљР С•Р В±РЎвЂ№ Р С–Р В»Р В°Р В·Р В° Р Р…Р Вµ РЎР‚Р В°Р В·Р В±Р ВµР С–Р В°Р В»Р С‘РЎРѓРЎРЉ */
 :root[data-theme="light"] .panel h3,
 :root[data-theme="light"] .panel h2,
 :root[data-theme="light"] .panel b,
@@ -879,7 +879,7 @@ body[data-theme="light"] {
   overflow-wrap: anywhere;
 }
 
-/* Р’РЅСѓС‚СЂРё Р°РґРјРёРЅРєРё РЅР° СѓР·РєРѕРј СЌРєСЂР°РЅРµ С„РѕСЂРјС‹ РёРґСѓС‚ РІ РѕРґРЅСѓ РєРѕР»РѕРЅРєСѓ */
+/* Р вЂ™Р Р…РЎС“РЎвЂљРЎР‚Р С‘ Р В°Р Т‘Р СР С‘Р Р…Р С”Р С‘ Р Р…Р В° РЎС“Р В·Р С”Р С•Р С РЎРЊР С”РЎР‚Р В°Р Р…Р Вµ РЎвЂћР С•РЎР‚Р СРЎвЂ№ Р С‘Р Т‘РЎС“РЎвЂљ Р Р† Р С•Р Т‘Р Р…РЎС“ Р С”Р С•Р В»Р С•Р Р…Р С”РЎС“ */
 @media (max-width: 430px) {
   .control-row {
     grid-template-columns: 1fr;
@@ -1836,9 +1836,9 @@ label { min-width: 0; }
 
 
 /* =========================================================
-   CLIENT VIEW CLEANUP PACK вЂ” final blue readability pass
-   Р¦РµР»СЊ: Р±РµР»С‹Р№ С„РѕРЅ, СЃРёРЅРµ-РіРѕР»СѓР±С‹Рµ РІРёРґР¶РµС‚С‹, Р±РµР»С‹Р№ С‚РµРєСЃС‚ РЅР° СЃРёРЅРёС… РєР°СЂС‚РѕС‡РєР°С….
-   РўС‘РјРЅСѓСЋ С‚РµРјСѓ РЅРµ С‚СЂРѕРіР°РµРј. Р”Р°РЅРЅС‹Рµ/iiko/API РЅРµ С‚СЂРѕРіР°РµРј.
+   CLIENT VIEW CLEANUP PACK РІР‚вЂќ final blue readability pass
+   Р В¦Р ВµР В»РЎРЉ: Р В±Р ВµР В»РЎвЂ№Р в„– РЎвЂћР С•Р Р…, РЎРѓР С‘Р Р…Р Вµ-Р С–Р С•Р В»РЎС“Р В±РЎвЂ№Р Вµ Р Р†Р С‘Р Т‘Р В¶Р ВµРЎвЂљРЎвЂ№, Р В±Р ВµР В»РЎвЂ№Р в„– РЎвЂљР ВµР С”РЎРѓРЎвЂљ Р Р…Р В° РЎРѓР С‘Р Р…Р С‘РЎвЂ¦ Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР С”Р В°РЎвЂ¦.
+   Р СћРЎвЂР СР Р…РЎС“РЎР‹ РЎвЂљР ВµР СРЎС“ Р Р…Р Вµ РЎвЂљРЎР‚Р С•Р С–Р В°Р ВµР С. Р вЂќР В°Р Р…Р Р…РЎвЂ№Р Вµ/iiko/API Р Р…Р Вµ РЎвЂљРЎР‚Р С•Р С–Р В°Р ВµР С.
 ========================================================= */
 :root[data-theme="light"] {
   --client-blue-900: #061a3e;
@@ -1863,7 +1863,7 @@ html[data-theme="light"] body {
   border-color: rgba(26, 86, 176, 0.12) !important;
 }
 
-/* РљР»РёРµРЅС‚СЃРєРёРµ Рё Р°РґРјРёРЅСЃРєРёРµ РєР°СЂС‚РѕС‡РєРё: РѕРґРЅР° СЃРёРЅСЏСЏ РіР°РјРјР° */
+/* Р С™Р В»Р С‘Р ВµР Р…РЎвЂљРЎРѓР С”Р С‘Р Вµ Р С‘ Р В°Р Т‘Р СР С‘Р Р…РЎРѓР С”Р С‘Р Вµ Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР С”Р С‘: Р С•Р Т‘Р Р…Р В° РЎРѓР С‘Р Р…РЎРЏРЎРЏ Р С–Р В°Р СР СР В° */
 :root[data-theme="light"] .panel,
 :root[data-theme="light"] .hero-card,
 :root[data-theme="light"] .stat-card,
@@ -1916,7 +1916,7 @@ html[data-theme="light"] body {
   color: var(--client-muted) !important;
 }
 
-/* Р’РЅСѓС‚СЂРµРЅРЅРёРµ РїР»РёС‚РєРё РЅР° СЃРёРЅРµРј С„РѕРЅРµ */
+/* Р вЂ™Р Р…РЎС“РЎвЂљРЎР‚Р ВµР Р…Р Р…Р С‘Р Вµ Р С—Р В»Р С‘РЎвЂљР С”Р С‘ Р Р…Р В° РЎРѓР С‘Р Р…Р ВµР С РЎвЂћР С•Р Р…Р Вµ */
 :root[data-theme="light"] .event-row,
 :root[data-theme="light"] .insight-row,
 :root[data-theme="light"] .plan-row,
@@ -1965,7 +1965,7 @@ html[data-theme="light"] body {
   color: rgba(235, 246, 255, 0.76) !important;
 }
 
-/* Р’РµСЂС… РїСЂРёР»РѕР¶РµРЅРёСЏ РѕСЃС‚Р°С‘С‚СЃСЏ Р±РµР»С‹Рј, РЅРѕ С‚РµРєСЃС‚ РєРѕРЅС‚СЂР°СЃС‚РЅС‹Р№ */
+/* Р вЂ™Р ВµРЎР‚РЎвЂ¦ Р С—РЎР‚Р С‘Р В»Р С•Р В¶Р ВµР Р…Р С‘РЎРЏ Р С•РЎРѓРЎвЂљР В°РЎвЂРЎвЂљРЎРѓРЎРЏ Р В±Р ВµР В»РЎвЂ№Р С, Р Р…Р С• РЎвЂљР ВµР С”РЎРѓРЎвЂљ Р С”Р С•Р Р…РЎвЂљРЎР‚Р В°РЎРѓРЎвЂљР Р…РЎвЂ№Р в„– */
 :root[data-theme="light"] .topbar,
 :root[data-theme="light"] .top-tabs {
   background: rgba(255, 255, 255, 0.96) !important;
@@ -2010,7 +2010,7 @@ html[data-theme="light"] body {
   border-color: rgba(20, 83, 168, 0.20) !important;
 }
 
-/* РџРµСЂРµРєР»СЋС‡Р°С‚РµР»Рё РїРµСЂРёРѕРґР°: Р±РѕР»СЊС€Рµ РЅРµ СЃРµСЂС‹Рµ СЃ РїСЂРѕРїР°РІС€РёРј С‚РµРєСЃС‚РѕРј */
+/* Р СџР ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР В°РЎвЂљР ВµР В»Р С‘ Р С—Р ВµРЎР‚Р С‘Р С•Р Т‘Р В°: Р В±Р С•Р В»РЎРЉРЎв‚¬Р Вµ Р Р…Р Вµ РЎРѓР ВµРЎР‚РЎвЂ№Р Вµ РЎРѓ Р С—РЎР‚Р С•Р С—Р В°Р Р†РЎв‚¬Р С‘Р С РЎвЂљР ВµР С”РЎРѓРЎвЂљР С•Р С */
 :root[data-theme="light"] .period-switch,
 :root[data-theme="light"] .platform-nav {
   background: linear-gradient(145deg, rgba(7, 27, 63, 0.96), rgba(13, 98, 215, 0.84)) !important;
@@ -2033,7 +2033,7 @@ html[data-theme="light"] body {
   box-shadow: 0 8px 20px rgba(7, 54, 132, 0.16) !important;
 }
 
-/* Р¤РѕСЂРјС‹: Р±РµР»С‹Рµ РїРѕР»СЏ РІРЅСѓС‚СЂРё СЃРёРЅРёС… РєР°СЂС‚РѕС‡РµРє, С‚С‘РјРЅС‹Р№ С‚РµРєСЃС‚ */
+/* Р В¤Р С•РЎР‚Р СРЎвЂ№: Р В±Р ВµР В»РЎвЂ№Р Вµ Р С—Р С•Р В»РЎРЏ Р Р†Р Р…РЎС“РЎвЂљРЎР‚Р С‘ РЎРѓР С‘Р Р…Р С‘РЎвЂ¦ Р С”Р В°РЎР‚РЎвЂљР С•РЎвЂЎР ВµР С”, РЎвЂљРЎвЂР СР Р…РЎвЂ№Р в„– РЎвЂљР ВµР С”РЎРѓРЎвЂљ */
 :root[data-theme="light"] input,
 :root[data-theme="light"] select,
 :root[data-theme="light"] textarea,
@@ -2070,7 +2070,7 @@ html[data-theme="light"] body {
   border: 1px solid rgba(215, 235, 255, 0.20) !important;
 }
 
-/* РџР»Р°С€РєР° РІРѕР·РІСЂР°С‚Р° РІРёРґРЅР° С‚РѕР»СЊРєРѕ РІР»Р°РґРµР»СЊС†Сѓ РїР»Р°С‚С„РѕСЂРјС‹ */
+/* Р СџР В»Р В°РЎв‚¬Р С”Р В° Р Р†Р С•Р В·Р Р†РЎР‚Р В°РЎвЂљР В° Р Р†Р С‘Р Т‘Р Р…Р В° РЎвЂљР С•Р В»РЎРЉР С”Р С• Р Р†Р В»Р В°Р Т‘Р ВµР В»РЎРЉРЎвЂ РЎС“ Р С—Р В»Р В°РЎвЂљРЎвЂћР С•РЎР‚Р СРЎвЂ№ */
 .owner-return-strip {
   margin: 0 18px 12px;
   padding: 12px 14px;
@@ -2083,7 +2083,7 @@ html[data-theme="light"] body {
 .owner-return-strip div { min-width: 0; }
 .owner-return-strip b { display: block; overflow-wrap: anywhere; }
 
-/* РќР° С‚РµР»РµС„РѕРЅРµ: РЅРµ РґР°РІРёРј С‚РµРєСЃС‚, С„РѕСЂРјС‹ СЃС‚Р°РЅРѕРІСЏС‚СЃСЏ РІ РѕРґРЅСѓ РєРѕР»РѕРЅРєСѓ */
+/* Р СњР В° РЎвЂљР ВµР В»Р ВµРЎвЂћР С•Р Р…Р Вµ: Р Р…Р Вµ Р Т‘Р В°Р Р†Р С‘Р С РЎвЂљР ВµР С”РЎРѓРЎвЂљ, РЎвЂћР С•РЎР‚Р СРЎвЂ№ РЎРѓРЎвЂљР В°Р Р…Р С•Р Р†РЎРЏРЎвЂљРЎРѓРЎРЏ Р Р† Р С•Р Т‘Р Р…РЎС“ Р С”Р С•Р В»Р С•Р Р…Р С”РЎС“ */
 @media (max-width: 430px) {
   .filter-row {
     grid-template-columns: 1fr !important;
@@ -2110,7 +2110,7 @@ html[data-theme="light"] body {
 }
 
 /* =========================================================
-   MAIN SCREEN BLUE FIX PACK вЂ” Today/dashboard must match blue cards
+   MAIN SCREEN BLUE FIX PACK РІР‚вЂќ Today/dashboard must match blue cards
    Scope: light theme only. Does not touch API/iiko/n8n/data.
 ========================================================= */
 :root[data-theme="light"] {
@@ -3136,10 +3136,11 @@ html[data-theme="light"] .weekday-plan-grid input {
   gap: 12px;
   align-items: flex-start;
   padding: 14px;
-  border: 1px solid var(--stroke);
+  border: 1px solid rgba(167, 209, 255, 0.26);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, #071f49 0%, #0b367c 52%, #0e5bc8 100%);
   margin-bottom: 12px;
+  color: #ffffff;
 }
 
 .stop-list-panel .stop-summary > span {
@@ -3149,29 +3150,30 @@ html[data-theme="light"] .weekday-plan-grid input {
   display: grid;
   place-items: center;
   flex: 0 0 34px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .stop-list-panel .stop-summary b {
-  color: var(--text);
+  color: #ffffff;
   display: block;
   margin-bottom: 4px;
 }
 
 .stop-list-panel .stop-summary p {
   margin: 0;
-  color: var(--muted);
+  color: rgba(238, 247, 255, 0.84);
   line-height: 1.35;
 }
 
 .stop-list-panel .stop-summary.danger {
-  background: linear-gradient(135deg, rgba(255, 107, 107, 0.18), rgba(255, 196, 87, 0.08));
-  border-color: rgba(255, 107, 107, 0.32);
+  background: linear-gradient(145deg, #071f49 0%, #103b82 52%, #155fca 100%);
+  border-color: rgba(167, 209, 255, 0.28);
 }
 
 .stop-list-panel .stop-summary.good {
-  background: linear-gradient(135deg, rgba(118, 221, 131, 0.14), rgba(37, 116, 255, 0.08));
-  border-color: rgba(118, 221, 131, 0.26);
+  background: linear-gradient(145deg, #082a5f 0%, #0c438d 54%, #156bd7 100%);
+  border-color: rgba(167, 209, 255, 0.28);
 }
 
 .stop-list-items {
@@ -3184,19 +3186,20 @@ html[data-theme="light"] .weekday-plan-grid input {
   justify-content: space-between;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--stroke);
+  border: 1px solid rgba(167, 209, 255, 0.24);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(145deg, #061b40 0%, #0a316f 54%, #0d55b7 100%);
+  color: #ffffff;
 }
 
 .stop-row small {
-  color: var(--muted);
+  color: rgba(238, 247, 255, 0.76);
   display: block;
   margin-bottom: 5px;
 }
 
 .stop-row b {
-  color: var(--text);
+  color: #ffffff;
   display: block;
   font-size: 15px;
   line-height: 1.2;
@@ -3204,38 +3207,51 @@ html[data-theme="light"] .weekday-plan-grid input {
 
 .stop-row p {
   margin: 5px 0 0;
-  color: var(--muted);
+  color: rgba(238, 247, 255, 0.84);
   line-height: 1.35;
 }
 
 .stop-row strong {
-  color: var(--orange);
+  color: #ffffff;
   white-space: nowrap;
   align-self: center;
   font-size: 16px;
 }
 
 .stop-row.bad {
-  border-color: rgba(255, 107, 107, 0.36);
-  background: linear-gradient(135deg, rgba(255, 107, 107, 0.14), rgba(255, 255, 255, 0.06));
+  border-color: rgba(255, 201, 201, 0.34);
+  background: linear-gradient(145deg, #071b42 0%, #103978 48%, #195cc4 100%);
 }
 
 .stop-row.warn {
-  border-color: rgba(255, 196, 87, 0.30);
+  border-color: rgba(190, 224, 255, 0.30);
 }
 
 :root[data-theme='light'] .stop-list-panel .stop-summary,
 :root[data-theme='light'] .stop-row {
-  background: linear-gradient(135deg, rgba(239, 247, 255, 0.96), rgba(255, 255, 255, 0.96));
-  border-color: rgba(62, 102, 166, 0.22);
+  background: linear-gradient(145deg, #061f4a 0%, #0a3a86 52%, #1676e6 100%);
+  border-color: rgba(176, 219, 255, 0.30);
+  color: #ffffff;
 }
 
 :root[data-theme='light'] .stop-list-panel .stop-summary.danger {
-  background: linear-gradient(135deg, rgba(255, 235, 230, 0.98), rgba(255, 255, 255, 0.98));
-  border-color: rgba(255, 107, 107, 0.28);
+  background: linear-gradient(145deg, #061f4a 0%, #0a3a86 52%, #1676e6 100%);
+  border-color: rgba(176, 219, 255, 0.30);
 }
 
 :root[data-theme='light'] .stop-list-panel .stop-summary.good {
-  background: linear-gradient(135deg, rgba(231, 255, 238, 0.98), rgba(255, 255, 255, 0.98));
-  border-color: rgba(60, 164, 96, 0.22);
+  background: linear-gradient(145deg, #061f4a 0%, #0a3a86 52%, #1676e6 100%);
+  border-color: rgba(176, 219, 255, 0.30);
+}
+
+:root[data-theme='light'] .stop-list-panel .stop-summary b,
+:root[data-theme='light'] .stop-row b,
+:root[data-theme='light'] .stop-row strong {
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .stop-list-panel .stop-summary p,
+:root[data-theme='light'] .stop-row p,
+:root[data-theme='light'] .stop-row small {
+  color: rgba(238, 247, 255, 0.84);
 }
