@@ -1,7 +1,7 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Lumora',
+  title: 'КЛИК Ai',
   description: 'AI-analytics for restaurant owners'
 };
 
