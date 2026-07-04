@@ -25,9 +25,9 @@ function buildNoDataSummary({ restaurantId = 'all', date, period = 'day' } = {})
     salesChannels: [], topDishes: [], lowDishes: [], waiters: [], week: [], hourly: [], hourlyPeaks: [], weakHours: [],
     discountAnalytics: {}, network: { restaurants: [] }, moneyLosses: [], actionPlan: [],
     forecast: { current: 0, projected: 0, plan, gap: plan, risk: 'нет реальных данных', recommendations: [] },
-    dataQuality: { kpi: 'нет реального ответа', foodcost: 'не подключено', waiters: 'нет данных', restaurants: 'нет данных' },
+    dataQuality: { kpi: 'нет реального ответа', foodcost: 'нет данных', waiters: 'нет данных', restaurants: 'нет данных' },
     teamScript: 'Реальные данные пока не получены.',
-    ai: { summary: 'Lumora не получила реальные данные.', recommendations: ['Проверить /api/summary и ENV в Vercel.'] }
+    ai: { summary: 'КЛИК Ai не получил реальные данные.', recommendations: ['Проверить /api/summary и ENV в Vercel.'] }
   };
 }
 
@@ -63,12 +63,12 @@ function sanitizeAnswer(answer, summary, intent, question) {
   let text = String(answer || '').trim();
   if (!text) return getBrainFallbackAnswer(question, summary, intent);
 
-  const foodcostNotReady = String(summary?.dataQuality?.foodcost || '').includes('не подключено') || String(summary?.dataQuality?.foodcost || '').includes('не подключ');
+  const foodcostNotReady = String(summary?.dataQuality?.foodcost || '').includes('нет данных') || String(summary?.dataQuality?.foodcost || '').includes('не подключ');
   if (foodcostNotReady) {
     text = text
-      .replace(/проверить себестоимость топ-блюд\.?/gi, 'себестоимость подключить отдельным этапом.')
-      .replace(/разобрать фудкост топ-блюд\.?/gi, 'фудкост не оценивать до подключения себестоимости.')
-      .replace(/проверить фудкост топ-блюд\.?/gi, 'фудкост не оценивать до подключения себестоимости.');
+      .replace(/проверить себестоимость топ-блюд\.?/gi, 'проверить позиции с высоким фудкостом по фактическим данным iiko.')
+      .replace(/разобрать фудкост топ-блюд\.?/gi, 'контролировать маржу по фактическим данным iiko.')
+      .replace(/проверить фудкост топ-блюд\.?/gi, 'проверить позиции с высоким фудкостом по фактическим данным iiko.');
   }
 
   return text;
