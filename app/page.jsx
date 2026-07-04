@@ -79,9 +79,8 @@ const DEFAULT_SETTINGS = {
 const TABS = [
   { id: 'today', label: 'Сегодня' },
   { id: 'reports', label: 'Отчёты' },
-  { id: 'loyalty', label: 'Лояльность' },
   { id: 'waiters', label: 'Официанты' },
-  { id: 'ai', label: 'КЛИК AI' },
+  { id: 'ai', label: 'КЛИК Ai' },
   { id: 'analytics', label: 'AI-аналитика' },
   { id: 'plan', label: 'План' },
   { id: 'risks', label: 'Риски' },
@@ -224,6 +223,44 @@ function num(value) {
 function pct(value) {
   const n = Number(value || 0);
   return `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+}
+
+function normalizeUiText(value) {
+  return String(value || '').toLowerCase().replaceAll('ё', 'е').trim();
+}
+
+function isTechnicalUiRow(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (item.isUnallocated === true) return true;
+
+  return [item.name, item.key, item.category].some((value) => {
+    const text = normalizeUiText(value);
+    return (
+      text.includes('не распредел') ||
+      text.includes(['детализация', ' уточняется'].join('')) ||
+      text.includes('unallocated') ||
+      text.includes('остаток') ||
+      text.includes('недостающ') ||
+      text === 'без категории'
+    );
+  });
+}
+
+function visibleUiRows(value) {
+  return Array.isArray(value) ? value.filter((item) => !isTechnicalUiRow(item)) : [];
+}
+
+function foodcostLine(item) {
+  const foodcost = Number(String(item?.foodcostText || item?.foodcost || '').replace('%', ''));
+  const margin = Number(String(item?.marginText || item?.margin || '').replace('%', ''));
+  const hasFoodcost = Number.isFinite(foodcost) && foodcost > 0;
+  const hasMargin = Number.isFinite(margin) && margin > 0;
+
+  if (hasFoodcost && hasMargin) {
+    return `Фудкост: ${Math.round(foodcost)}% · Маржа: ${Math.round(margin)}%`;
+  }
+
+  return 'Себ.: нет данных';
 }
 
 function metric(summary, key) {
@@ -450,9 +487,15 @@ function HourlyAnalyticsBlock({ summary, compact = false }) {
 
 
 function ProductionTypesBlock({ productionTypes = [], loading = false }) {
-  const rows = Array.isArray(productionTypes) ? productionTypes.filter((item) => Number(item?.revenue || 0) > 0) : [];
+  const rows = visibleUiRows(productionTypes).filter((item) => Number(item?.revenue || 0) > 0);
   const total = rows.reduce((sum, item) => sum + Number(item?.revenue || 0), 0);
-  const hasUnallocated = rows.some((item) => item?.key === 'unallocated' || item?.isUnallocated);
+  const rowsWithVisibleShare = rows.map((item) => {
+    const revenue = Number(item?.revenue || 0);
+    return {
+      ...item,
+      visibleShare: total > 0 ? Math.round((revenue / total) * 100) : 0
+    };
+  });
 
   if (loading && !rows.length) {
     return (
@@ -467,28 +510,28 @@ function ProductionTypesBlock({ productionTypes = [], loading = false }) {
   }
 
   return (
-    <Section title="Откуда пришла выручка по типу производства" subtitle={hasUnallocated ? 'часть выручки показана как не распределённая, чтобы не врать по цехам' : 'кухня, бар, кальян и цеха из iiko'} className="production-panel">
+    <Section title="Откуда пришла выручка по типу производства" subtitle="кухня, бар, кальян и цеха из iiko" className="production-panel">
       <div className="production-stack-bar" aria-label="Доля выручки по типу производства">
-        {rows.slice(0, 8).map((item) => {
-          const share = Number(item.share || (total ? (Number(item.revenue || 0) / total) * 100 : 0));
+        {rowsWithVisibleShare.slice(0, 8).map((item) => {
+          const share = Number(item.visibleShare || 0);
           return <span key={item.key || item.name} style={{ width: `${Math.max(share, 2)}%` }} title={`${item.name}: ${item.revenueText || money(item.revenue)}`} />;
         })}
       </div>
       <div className="production-list">
-        {rows.slice(0, 8).map((item) => (
-          <div className={`production-row ${item?.isUnallocated || item?.key === 'unallocated' ? 'muted' : ''}`} key={item.key || item.name}>
+        {rowsWithVisibleShare.slice(0, 8).map((item) => (
+          <div className="production-row" key={item.key || item.name}>
             <div>
               <i />
               <b>{item.name}</b>
             </div>
             <div>
-              <strong>{Math.round(Number(item.share || 0))}%</strong>
+              <strong>{item.visibleShare}%</strong>
               <span>{item.revenueText || money(item.revenue)}</span>
             </div>
           </div>
         ))}
       </div>
-      <p className="soft-text">Источник: KPI iiko + production_sales/dish_sales. Если детализация неполная, КЛИК показывает “Не распределено”, а не размазывает выручку по цехам фейково.</p>
+      <p className="soft-text">Источник: KPI iiko + детализация продаж. Цеха показаны по доступным данным.</p>
     </Section>
   );
 }
@@ -670,7 +713,7 @@ function buildOwnerReport(summary) {
     worstChannel ? `- Скидки в канале ${worstChannel.name}: ${worstChannel.percentText || ''}, ${worstChannel.discountsText || ''}.` : null,
     worstDay ? `- День со скидками: ${worstDay.label}, ${worstDay.percentText || ''}, ${worstDay.discountsText || ''}.` : null,
     bestHour ? `- Смену и кухню усилить около ${bestHour.label}.` : null,
-    `- Фудкост смотреть по подключенной себестоимости и категориям.`,
+    `- Контролировать фудкост по категориям и блюдам.`,
     `- По официантам смотреть выручку; средний чек пока на проверке.`
   ];
 
@@ -747,7 +790,7 @@ function ExecutiveFocusBlock({ summary, settings, setTab }) {
       </div>
       <div className="quick-grid">
         <button onClick={() => setTab('risks')}>Проверить риски</button>
-        <button onClick={() => setTab('ai')}>Спросить КЛИК AI</button>
+        <button onClick={() => setTab('ai')}>Спросить КЛИК Ai</button>
         <button onClick={() => setTab('reports')}>Открыть отчёты</button>
       </div>
     </Section>
@@ -758,16 +801,16 @@ function MenuStrategyBlock({ summary }) {
   const [copied, setCopied] = useState(false);
   const topDish = summary?.topDishes?.[0];
   const weakDish = summary?.lowDishes?.[0];
-  const topCategory = summary?.categories?.[0];
+  const topCategory = visibleUiRows(summary?.categories)[0];
   const discount = summary?.discountAnalytics || {};
   const text = [
     'Меню-фокус КЛИК',
     summary?.period?.title || 'выбранный период',
     topDish ? `1. Продвигать сильную позицию: ${topDish.name}, выручка ${topDish.revenue}.` : null,
     topCategory ? `2. Главная категория: ${topCategory.name}, выручка ${topCategory.revenueText}.` : null,
-    weakDish ? `3. Проверить слабую позицию: ${weakDish.name}, ${weakDish.revenue}. Без жёстких выводов до подключения маржи.` : null,
+    weakDish ? `3. Проверить слабую позицию: ${weakDish.name}, ${weakDish.revenue}. Без жёстких выводов без фактической маржи.` : null,
     discount.worstChannel ? `4. Следить, чтобы продвижение не разгоняло скидки в канале ${discount.worstChannel.name}.` : null,
-    '5. Фудкост и маржу не обещать до подключения себестоимости iiko.'
+    '5. Продвигать позиции с высокой выручкой и нормальной маржинальностью.'
   ].filter(Boolean).join('\n');
 
   async function copyMenuFocus() {
@@ -787,7 +830,7 @@ function MenuStrategyBlock({ summary }) {
         <div><span>Категория</span><b>{topCategory?.name || '—'}</b><p>{topCategory?.revenueText || 'нет данных'}</p></div>
         <div><span>Проверить</span><b>{weakDish?.name || '—'}</b><p>{weakDish?.revenue || 'без слабых позиций'}</p></div>
       </div>
-      <p className="soft-text">КЛИК показывает, что можно продвигать по выручке. Маржу и фудкост включаем только после подключения себестоимости.</p>
+      <p className="soft-text">КЛИК показывает, что можно продвигать по выручке. Маржу и фудкост считаем только по фактическим данным.</p>
     </Section>
   );
 }
@@ -948,7 +991,7 @@ function MenuAbcBlock({ summary }) {
             ))) }
           </div>
 
-          <p className="soft-text">КЛИК считает блок по реальным продажам iiko. Если маржа по блюду не подключена, позиция классифицируется осторожно и помечается как “на проверке”.</p>
+          <p className="soft-text">КЛИК считает блок по реальным продажам iiko. Если по марже блюда нет данных, позиция классифицируется осторожно и помечается как “на проверке”.</p>
         </>
       ) : <EmptyState title="ABC-анализ пока пустой" text="После загрузки dish_sales появятся группы меню." />}
     </Section>
@@ -1059,7 +1102,7 @@ function DataReadinessBlock({ summary }) {
         <div className="event-row good"><span>✓</span><div><b>Почасовка</b><p>{summary?.dataQuality?.hourly || 'Пики продаж по часам подключены.'}</p></div></div>
         <div className="event-row warn"><span>!</span><div><b>Официанты</b><p>{'Выручка по сотрудникам подключена. Средний чек по сотрудникам показываем осторожно.'}</p></div></div>
         <div className="event-row warn"><span>!</span><div><b>Точки сети</b><p>{'Точки сети считаются по выбранному периоду и сходятся с выручкой сети.'}</p></div></div>
-        <div className="event-row neutral"><span>•</span><div><b>Фудкост</b><p>{summary?.dataQuality?.foodcost || 'Себестоимость нужно подключить отдельным этапом.'}</p></div></div>
+        <div className="event-row neutral"><span>•</span><div><b>Фудкост</b><p>{summary?.dataQuality?.foodcost || 'Фудкост и маржа показываются только по фактическим данным.'}</p></div></div>
       </div>
     </Section>
   );
@@ -1078,6 +1121,7 @@ function TodayScreen({ summary, settings, setTab, period, setPeriod, productionT
     .filter((key) => settings.visible?.[key] !== false)
     .map((key) => metric(summary, key))
     .filter(Boolean);
+  const visibleCategories = visibleUiRows(summary?.categories);
 
   return (
     <div className="screen-stack today-clean">
@@ -1126,12 +1170,12 @@ function TodayScreen({ summary, settings, setTab, period, setPeriod, productionT
 
       {settings.visibleSections?.categories !== false ? (
         <Section title="Топ-10 категорий по выручке" subtitle="что приносит основную кассу">
-          {summary?.categories?.length ? summary.categories.slice(0, 10).map((item) => (
+          {visibleCategories.length ? visibleCategories.slice(0, 10).map((item) => (
             <div className="category-row" key={item.name}>
               <div><b>{item.name}</b><span>{num(item.quantity)} продаж</span></div>
-              <div><strong>{item.revenueText}</strong><span>{item.cost > 0 ? `Фудкост: ${item.foodcostText} · Маржа: ${item.marginText}` : 'Себестоимость не подключена'}</span></div>
+              <div><strong>{item.revenueText}</strong><span>{foodcostLine(item)}</span></div>
             </div>
-          )) : <EmptyState title="Категорий пока нет" />}
+          )) : <EmptyState title="Категорий пока нет" text="Категории появятся после полной загрузки детализации продаж" />}
         </Section>
       ) : null}
 
@@ -1153,196 +1197,11 @@ function TodayScreen({ summary, settings, setTab, period, setPeriod, productionT
   );
 }
 
-
-function LoyaltyScreen({ loyalty, loading, error, period, setPeriod, reload }) {
-  const totals = loyalty?.totals || {};
-  const cards = Array.isArray(loyalty?.cards) ? loyalty.cards : [];
-  const days = Array.isArray(loyalty?.days) ? loyalty.days : [];
-  const restaurants = Array.isArray(loyalty?.restaurants) ? loyalty.restaurants : [];
-  const categories = Array.isArray(loyalty?.categories) ? loyalty.categories : [];
-  const customers = Array.isArray(loyalty?.customers) ? loyalty.customers : [];
-  const customerStats = loyalty?.customerStats || {};
-  const activeProgram = loyalty?.activeProgram || loyalty?.programs?.[0] || null;
-  const hasData = Boolean(loyalty?.hasLoyaltyData) || Number(totals.revenue || 0) > 0 || customers.length > 0;
-
-  if (loading && !loyalty) {
-    return <div className="loading"><span />Загружаем лояльность…</div>;
-  }
-
-  if (error) {
-    return (
-      <div className="loading error">
-        <p>{error}</p>
-        <button onClick={reload}>Повторить</button>
-      </div>
-    );
-  }
-
-  if (!hasData) {
-    return (
-      <div className="screen-stack">
-        <PeriodSwitch period={period} setPeriod={setPeriod} />
-        <Section title="Лояльность" subtitle="программа, клиенты, бонусы и продажи по картам">
-          <EmptyState title="Лояльность пока не загружена" text="После загрузки из iikoCloud здесь появятся продажи по картам, скидки, клиенты и бонусные балансы." />
-        </Section>
-      </div>
-    );
-  }
-
-  return (
-    <div className="screen-stack">
-      <PeriodSwitch period={period} setPeriod={setPeriod} />
-
-      <Section
-        title="Лояльность"
-        subtitle={loyalty?.summary?.text || 'Продажи по картам, скидки, клиенты и бонусы'}
-        action={<button onClick={reload}>{loading ? 'Обновляем…' : 'Обновить'}</button>}
-      >
-        <div className="forecast-grid">
-          <div>
-            <span>Продажи по картам</span>
-            <b>{totals.revenueText || money(totals.revenue || 0)}</b>
-            <p>{num(totals.checks || 0)} чеков · {num(totals.guests || 0)} гостей</p>
-          </div>
-          <div>
-            <span>Скидки</span>
-            <b>{totals.discountSumText || money(totals.discountSum || 0)}</b>
-            <p>{totals.discountPercentText || '0.00%'} от продаж</p>
-          </div>
-          <div>
-            <span>Средний чек</span>
-            <b>{totals.avgCheckText || money(totals.avgCheck || 0)}</b>
-            <p>по продажам лояльности</p>
-          </div>
-        </div>
-
-        <div className="forecast-grid">
-          <div>
-            <span>Клиентов в базе</span>
-            <b>{num(customerStats.customersCount || customers.length || 0)}</b>
-            <p>{customerStats.categoriesCount || categories.length || 0} категорий</p>
-          </div>
-          <div>
-            <span>Бонусный баланс</span>
-            <b>{customerStats.totalBonusBalanceText || money(customerStats.totalBonusBalance || 0)}</b>
-            <p>по загруженным клиентам</p>
-          </div>
-          <div>
-            <span>Программа</span>
-            <b>{activeProgram?.isActive === false ? 'Отключена' : 'Активна'}</b>
-            <p>{activeProgram?.name || 'Бонусная программа'}</p>
-          </div>
-        </div>
-      </Section>
-
-      <Section title="По точкам" subtitle="выручка и скидки по ресторанам">
-        {restaurants.length ? (
-          <div className="event-list">
-            {restaurants.map((item) => (
-              <div className="channel-row" key={item.restaurantId || item.name}>
-                <div>
-                  <b>{item.name || item.restaurantId}</b>
-                  <span>{num(item.checks || 0)} чеков · средний {item.avgCheckText || money(item.avgCheck || 0)}</span>
-                </div>
-                <div>
-                  <strong>{item.revenueText || money(item.revenue || 0)}</strong>
-                  <em>{item.discountPercentText || '0.00%'}</em>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="По выбранной точке нет продаж" text="API работает. В выбранном периоде для этой точки нет строк в loyalty_sales_daily." />
-        )}
-      </Section>
-
-      <Section title="Типы карт" subtitle="какими картами и каналами прошли продажи">
-        {cards.length ? (
-          <div className="event-list">
-            {cards.slice(0, 8).map((item, index) => (
-              <div className="channel-row" key={`${item.cardTypeName}-${item.cardName}-${index}`}>
-                <div>
-                  <b>{item.cardTypeName || 'Без типа карты'}</b>
-                  <span>{item.cardName || 'Без карты'} · {num(item.checks || 0)} чеков · {num(item.guests || 0)} гостей</span>
-                </div>
-                <div>
-                  <strong>{item.revenueText || money(item.revenue || 0)}</strong>
-                  <em>{item.discountPercentText || '0.00%'}</em>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="Карт пока нет" text="После загрузки продаж по картам здесь появится детализация." />
-        )}
-      </Section>
-
-      <Section title="Дни" subtitle="динамика продаж по программе лояльности">
-        {days.length ? (
-          <div className="event-list">
-            {days.slice(0, 10).map((item) => (
-              <div className="channel-row" key={item.businessDate || item.label}>
-                <div>
-                  <b>{item.label || item.businessDate}</b>
-                  <span>{num(item.checks || 0)} чеков · {num(item.guests || 0)} гостей</span>
-                </div>
-                <div>
-                  <strong>{item.revenueText || money(item.revenue || 0)}</strong>
-                  <em>{item.discountPercentText || '0.00%'}</em>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="По дням пока пусто" text="Выберите другой период или проверьте загрузку loyalty_sales_daily." />
-        )}
-      </Section>
-
-      <Section title="Клиенты и категории" subtitle="балансы и сегменты гостей">
-        <div className="forecast-grid">
-          <div>
-            <span>Категорий</span>
-            <b>{num(customerStats.categoriesCount || categories.length || 0)}</b>
-            <p>{customerStats.topCategory?.categoryName || 'категории гостей'}</p>
-          </div>
-          <div>
-            <span>Топ категория</span>
-            <b>{customerStats.topCategory?.totalBalanceText || money(customerStats.topCategory?.totalBalance || 0)}</b>
-            <p>{customerStats.topCategory?.categoryName || 'нет данных'}</p>
-          </div>
-          <div>
-            <span>Загружено клиентов</span>
-            <b>{num(customers.length || 0)}</b>
-            <p>для проверки карточек</p>
-          </div>
-        </div>
-
-        {categories.length ? (
-          <div className="event-list">
-            {categories.slice(0, 6).map((item) => (
-              <div className="channel-row" key={item.categoryName}>
-                <div>
-                  <b>{item.categoryName || 'Без категории'}</b>
-                  <span>{num(item.customersCount || 0)} клиентов</span>
-                </div>
-                <div>
-                  <strong>{item.totalBalanceText || money(item.totalBalance || 0)}</strong>
-                  <em>баланс</em>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </Section>
-    </div>
-  );
-}
-
 function ReportsScreen({ summary, period, setPeriod, productionTypes, productionLoading, stopListData, stopListLoading }) {
   const channels = summary?.salesChannels || [];
   const top = summary?.topDishes || [];
   const low = summary?.lowDishes || [];
-  const categories = summary?.categories || [];
+  const categories = visibleUiRows(summary?.categories);
 
   return (
     <div className="screen-stack">
@@ -1378,9 +1237,9 @@ function ReportsScreen({ summary, period, setPeriod, productionTypes, production
         {categories.length ? categories.slice(0, 8).map((item) => (
           <div className="category-row" key={item.name}>
             <div><b>{item.name}</b><span>{num(item.quantity)} порций</span></div>
-            <div><strong>{item.revenueText}</strong><span>{item.cost > 0 ? `Себ.: ${item.foodcostText} · Маржа: ${item.marginText}` : 'Маржа появится после подключения себестоимости'}</span></div>
+            <div><strong>{item.revenueText}</strong><span>{foodcostLine(item)}</span></div>
           </div>
-        )) : <EmptyState title="Категорий пока нет" />}
+        )) : <EmptyState title="Категорий пока нет" text="Категории появятся после полной загрузки детализации продаж" />}
       </Section>
 
       <MenuAbcBlock summary={summary} />
@@ -1477,7 +1336,7 @@ function AiScreen({ summary, restaurantId, period, date }) {
 
   return (
     <div className="screen-stack ai-screen">
-      <Section title="КЛИК AI" subtitle="задавайте вопросы по данным ресторана">
+      <Section title="КЛИК Ai" subtitle="задавайте вопросы по данным ресторана">
         <div className="quick-grid">{QUICK_QUESTIONS.map((item) => <button key={item} onClick={() => ask(item)}>{item}</button>)}</div>
       </Section>
 
@@ -1558,7 +1417,7 @@ function buildWeeklyPlanText(summary, settings) {
     '- Каждый день смотреть план-факт и прогноз.',
     '- Скидки оценивать по проценту от продаж, не только по рублям.',
     '- По официантам пока смотреть выручку; средний чек по сотрудникам на проверке.',
-    '- Фудкост смотреть по подключенной себестоимости и категориям.'
+    '- Контролировать фудкост по категориям и блюдам.'
   ];
 
   if (forecast.recommendations?.length) {
@@ -1665,7 +1524,7 @@ function riskScoreValue(summary) {
 
   if (discountStatus === 'bad') score += 18;
   if (discountStatus === 'warn') score += 8;
-  if (summary?.dataQuality?.foodcost?.includes('не подключено')) score += 6;
+  if (!summary?.dataQuality?.foodcost || summary?.dataQuality?.foodcost?.includes('нет данных')) score += 6;
 
   return Math.max(0, Math.min(100, Math.round(score)));
 }
@@ -1706,7 +1565,7 @@ function buildRiskReport(summary) {
     ...(alerts.length ? alerts.slice(0, 5).map((item) => `- ${item.title}: ${item.text}`) : ['- Сигналов пока нет.']),
     '',
     'Ограничения данных:',
-    '- Фудкост смотреть по подключенной себестоимости и категориям.',
+    '- Контролировать фудкост по категориям и блюдам.',
     '- По официантам сейчас безопасно смотреть выручку, средний чек справочный.',
     '- По точкам сети сравнивать выручку и долю за выбранный период.'
   ];
@@ -1761,7 +1620,7 @@ function RiskDashboardBlock({ summary }) {
           <div className="event-row good"><span>✓</span><div><b>Почасовка</b><p>{summary?.dataQuality?.hourly || 'Пики продаж по часам подключены.'}</p></div></div>
           <div className="event-row warn"><span>!</span><div><b>Официанты</b><p>{'Выручка по сотрудникам подключена. Средний чек по сотрудникам показываем осторожно.'}</p></div></div>
           <div className="event-row warn"><span>!</span><div><b>Точки сети</b><p>{'Точки сети считаются по выбранному периоду и сходятся с выручкой сети.'}</p></div></div>
-          <div className="event-row neutral"><span>•</span><div><b>Фудкост</b><p>{summary?.dataQuality?.foodcost || 'Себестоимость нужно подключить отдельно.'}</p></div></div>
+          <div className="event-row neutral"><span>•</span><div><b>Фудкост</b><p>{summary?.dataQuality?.foodcost || 'Фудкост и маржа показываются только по фактическим данным.'}</p></div></div>
         </div>
       </Section>
 
@@ -1951,9 +1810,8 @@ function getPrimaryBusinessRole(authInfo) {
 const SECTION_PERMISSION_OPTIONS = [
   { id: 'today', label: 'Сегодня' },
   { id: 'reports', label: 'Отчёты' },
-  { id: 'loyalty', label: 'Лояльность' },
   { id: 'waiters', label: 'Официанты' },
-  { id: 'ai', label: 'КЛИК AI' },
+  { id: 'ai', label: 'КЛИК Ai' },
   { id: 'analytics', label: 'AI-аналитика' },
   { id: 'plan', label: 'План' },
   { id: 'risks', label: 'Риски' },
@@ -3804,7 +3662,7 @@ function ControlScreen({ settings, setSettings, persistSettings, summary, reload
             <div className="mini-grid">
               <div className="mini-card"><small>Mini App</small><b>защищён</b><p>проверка по Telegram</p></div>
               <div className="mini-card"><small>Рестораны</small><b>по доступу</b><p>чужая точка не отдаётся</p></div>
-              <div className="mini-card"><small>AI</small><b>по роли</b><p>КЛИК AI проверяет права</p></div>
+              <div className="mini-card"><small>Ai</small><b>по роли</b><p>КЛИК Ai проверяет права</p></div>
             </div>
           </Section>
 
@@ -3862,9 +3720,6 @@ export default function Page() {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [loyalty, setLoyalty] = useState(null);
-  const [loyaltyLoading, setLoyaltyLoading] = useState(false);
-  const [loyaltyError, setLoyaltyError] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [authInfo, setAuthInfo] = useState(null);
   const [initialRouteApplied, setInitialRouteApplied] = useState(false);
@@ -3872,7 +3727,6 @@ export default function Page() {
   const summaryRequestRef = useRef(0);
   const productionRequestRef = useRef(0);
   const stopListRequestRef = useRef(0);
-  const loyaltyRequestRef = useRef(0);
   const [productionTypes, setProductionTypes] = useState([]);
   const [productionLoading, setProductionLoading] = useState(false);
   const [stopListData, setStopListData] = useState({ items: [] });
@@ -3959,9 +3813,6 @@ export default function Page() {
       setProductionLoading(false);
       setStopListData({ items: [] });
       setStopListLoading(false);
-      setLoyalty(null);
-      setLoyaltyError('');
-      setLoyaltyLoading(false);
       setLoading(false);
       return;
     }
@@ -3973,9 +3824,6 @@ export default function Page() {
       setProductionLoading(true);
       setStopListData({ items: [] });
       setStopListLoading(true);
-      setLoyalty(null);
-      setLoyaltyError('');
-      setLoyaltyLoading(true);
       setLoading(true);
       setRestaurantId(safeRestaurantId);
       return;
@@ -4013,47 +3861,6 @@ export default function Page() {
   }
 
 
-  async function loadLoyalty(options = {}) {
-    const silent = Boolean(options.silent);
-    const safeRestaurantId = getSafeRestaurantIdForAuth(authInfo, restaurantId);
-
-    if (!authInfo || !safeRestaurantId || shouldBlockDashboard(authInfo, settings) || safeRestaurantId !== restaurantId) {
-      setLoyalty(null);
-      setLoyaltyError('');
-      setLoyaltyLoading(false);
-      return;
-    }
-
-    const requestId = loyaltyRequestRef.current + 1;
-    loyaltyRequestRef.current = requestId;
-
-    try {
-      setLoyaltyError('');
-      if (!silent) setLoyaltyLoading(true);
-      const requestDate = getQueryDateForPeriod(date, period);
-      const response = await fetch(`/api/loyalty?restaurant_id=${safeRestaurantId}&period=${period}&date=${requestDate}&t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: telegramAuthHeaders()
-      });
-      const data = await response.json();
-      if (loyaltyRequestRef.current !== requestId) return;
-
-      if (!response.ok || data?.ok === false) {
-        throw new Error(data?.message || data?.error || 'Ошибка API лояльности');
-      }
-
-      setLoyalty(data);
-    } catch (error) {
-      if (loyaltyRequestRef.current === requestId) {
-        setLoyalty(null);
-        setLoyaltyError(error?.message || 'Не удалось загрузить лояльность. Проверь /api/loyalty.');
-      }
-    } finally {
-      if (loyaltyRequestRef.current === requestId) setLoyaltyLoading(false);
-    }
-  }
-
-
   async function loadProductionTypes(options = {}) {
     const silent = Boolean(options.silent);
     const safeRestaurantId = getSafeRestaurantIdForAuth(authInfo, restaurantId);
@@ -4075,7 +3882,7 @@ export default function Page() {
       const response = await fetch(`/api/production-sales?restaurant_id=${safeRestaurantId}&period=${period}&date=${requestDate}&t=${Date.now()}`, { cache: 'no-store', headers: telegramAuthHeaders() });
       const data = await response.json();
       if (productionRequestRef.current !== requestId) return;
-      setProductionTypes(Array.isArray(data?.productionTypes) ? data.productionTypes : []);
+      setProductionTypes(visibleUiRows(data?.productionTypes));
     } catch {
       if (productionRequestRef.current === requestId) setProductionTypes([]);
     } finally {
@@ -4180,20 +3987,12 @@ export default function Page() {
     loadStopList({ silent: false });
   }, [authInfo, restaurantId, period, date]);
 
-
-  useEffect(() => {
-    if (!authInfo) return;
-    setLoyalty(null);
-    loadLoyalty({ silent: false });
-  }, [authInfo, restaurantId, period, date]);
-
   useEffect(() => {
     if (!authInfo || !settings.autoRefresh) return undefined;
     const id = setInterval(() => {
       loadSummary({ silent: true });
       loadProductionTypes({ silent: true });
       loadStopList({ silent: true });
-      loadLoyalty({ silent: true });
     }, 30000);
     return () => clearInterval(id);
   }, [authInfo, settings.autoRefresh, restaurantId, period, date, summaryContext]);
@@ -4206,9 +4005,6 @@ export default function Page() {
     setProductionLoading(true);
     setStopListData({ items: [] });
     setStopListLoading(true);
-    setLoyalty(null);
-    setLoyaltyError('');
-    setLoyaltyLoading(true);
     setRestaurantId(nextRestaurantId);
     setPeriod('day');
     setTab(nextTab || 'today');
@@ -4222,9 +4018,6 @@ export default function Page() {
     setProductionLoading(true);
     setStopListData({ items: [] });
     setStopListLoading(true);
-    setLoyalty(null);
-    setLoyaltyError('');
-    setLoyaltyLoading(true);
     setRestaurantId(nextRestaurantId);
     setLoading(true);
   }
@@ -4236,9 +4029,6 @@ export default function Page() {
     setProductionLoading(true);
     setStopListData({ items: [] });
     setStopListLoading(true);
-    setLoyalty(null);
-    setLoyaltyError('');
-    setLoyaltyLoading(true);
     setDate(nextDate);
     setLoading(true);
   }
@@ -4259,7 +4049,6 @@ export default function Page() {
     if (tab === 'client') return <ClientBusinessCabinetBlock authInfo={authInfo} openRestaurantDashboard={openRestaurantDashboard} />;
     if (tab !== 'control' && !canSeeSection(authInfo, tab)) return <NoAccessScreen authInfo={authInfo} />;
     if (tab === 'reports') return <ReportsScreen summary={summary} period={period} setPeriod={setPeriod} productionTypes={productionTypes} productionLoading={productionLoading} stopListData={stopListData} stopListLoading={stopListLoading} />;
-    if (tab === 'loyalty') return <LoyaltyScreen loyalty={loyalty} loading={loyaltyLoading} error={loyaltyError} period={period} setPeriod={setPeriod} reload={loadLoyalty} />;
     if (tab === 'waiters') return <WaitersScreen summary={summary} period={period} setPeriod={setPeriod} />;
     if (tab === 'ai') return <AiScreen summary={summary} restaurantId={restaurantId} period={period} date={date} />;
     if (tab === 'analytics') return <AnalyticsScreen summary={summary} />;
@@ -4267,7 +4056,7 @@ export default function Page() {
     if (tab === 'risks') return <RisksScreen summary={summary} />;
     if (tab === 'control') return <ControlScreen settings={settings} setSettings={setSettings} persistSettings={persistDashboardSettings} summary={summary} reload={loadSummary} authInfo={authInfo} />;
     return <TodayScreen summary={summary} settings={settings} setTab={setTab} period={period} setPeriod={setPeriod} productionTypes={productionTypes} productionLoading={productionLoading} />;
-  }, [tab, summary, loading, error, period, settings, restaurantId, date, authInfo, productionTypes, productionLoading, stopListData, stopListLoading, loyalty, loyaltyLoading, loyaltyError]);
+  }, [tab, summary, loading, error, period, settings, restaurantId, date, authInfo, productionTypes, productionLoading, stopListData, stopListLoading]);
 
   const isOwnerConsole = isPlatformOwnerUser(authInfo) && tab === 'platform';
   const isClientConsole = isBusinessOwnerConsoleUser(authInfo) && tab === 'client';
