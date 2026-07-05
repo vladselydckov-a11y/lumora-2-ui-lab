@@ -80,6 +80,7 @@ const TABS = [
   { id: 'today', label: 'Сегодня' },
   { id: 'reports', label: 'Отчёты' },
   { id: 'waiters', label: 'Официанты' },
+  { id: 'loyalty', label: 'Лояльность' },
   { id: 'ai', label: 'КЛИК Ai' },
   { id: 'analytics', label: 'AI-аналитика' },
   { id: 'plan', label: 'План' },
@@ -676,6 +677,87 @@ function DiscountAnalyticsBlock({ summary, compact = false }) {
         </>
       ) : null}
     </Section>
+  );
+}
+
+function BonusPaymentsBlock({ loyaltyData, loading = false }) {
+  const bonusPayments = loyaltyData?.bonusPayments || {};
+  const totals = bonusPayments.totals || {};
+  const byRestaurant = Array.isArray(bonusPayments.byRestaurant) ? bonusPayments.byRestaurant : [];
+  const byDay = Array.isArray(bonusPayments.byDay) ? bonusPayments.byDay : [];
+  const sourceText = 'Источник: iiko OLAP SALES, поле PayTypes = Бонусная карта 96 Азиаток (iikocard)';
+
+  if (loading && !loyaltyData) {
+    return (
+      <Section title="Списания бонусов" subtitle="iiko OLAP SALES">
+        <EmptyState title="Загружаем списания" text="КЛИК проверяет реальные оплаты бонусной картой." />
+      </Section>
+    );
+  }
+
+  if (!loyaltyData?.hasBonusPaymentsData) {
+    return (
+      <Section title="Списания бонусов" subtitle="iiko OLAP SALES">
+        <EmptyState title="Списаний бонусов нет" text="За выбранный период оплат бонусной картой не найдено." />
+        <p className="soft-text">{sourceText}</p>
+      </Section>
+    );
+  }
+
+  return (
+    <Section title="Списания бонусов" subtitle="оплаты бонусной картой">
+      <div className="forecast-grid">
+        <div>
+          <span>Сумма бонусов</span>
+          <b>{totals.bonusSumText || money(totals.bonusSum || 0)}</b>
+          <p>реальные списания</p>
+        </div>
+        <div>
+          <span>Заказы</span>
+          <b>{num(totals.ordersCount || 0)}</b>
+          <p>с оплатой бонусами</p>
+        </div>
+        <div>
+          <span>Гости</span>
+          <b>{num(totals.guestsCount || 0)}</b>
+          <p>по строкам OLAP</p>
+        </div>
+      </div>
+
+      <div className="event-list">
+        {byRestaurant.slice(0, 8).map((item) => (
+          <div className="channel-row" key={`bonus-restaurant-${item.key || item.name}`}>
+            <div>
+              <b>{item.name}</b>
+              <span>{num(item.ordersCount || 0)} заказов · {num(item.guestsCount || 0)} гостей</span>
+            </div>
+            <div><strong>{item.bonusSumText || money(item.bonusSum || 0)}</strong></div>
+          </div>
+        ))}
+      </div>
+
+      <div className="event-list">
+        {byDay.slice(0, 14).map((item) => (
+          <div className="channel-row" key={`bonus-day-${item.key || item.name}`}>
+            <div>
+              <b>{item.name}</b>
+              <span>{num(item.ordersCount || 0)} заказов · {num(item.guestsCount || 0)} гостей</span>
+            </div>
+            <div><strong>{item.bonusSumText || money(item.bonusSum || 0)}</strong></div>
+          </div>
+        ))}
+      </div>
+
+      <p className="soft-text">{sourceText}</p>
+    </Section>
+  );
+}
+
+function LoyaltyScreen({ loyaltyData, loyaltyLoading }) {
+  return (
+    <div className="screen-stack">
+      <BonusPaymentsBlock loyaltyData={loyaltyData} loading={loyaltyLoading} />
+    </div>
   );
 }
 
@@ -1811,6 +1893,7 @@ const SECTION_PERMISSION_OPTIONS = [
   { id: 'today', label: 'Сегодня' },
   { id: 'reports', label: 'Отчёты' },
   { id: 'waiters', label: 'Официанты' },
+  { id: 'loyalty', label: 'Лояльность' },
   { id: 'ai', label: 'КЛИК Ai' },
   { id: 'analytics', label: 'AI-аналитика' },
   { id: 'plan', label: 'План' },
@@ -3727,10 +3810,13 @@ export default function Page() {
   const summaryRequestRef = useRef(0);
   const productionRequestRef = useRef(0);
   const stopListRequestRef = useRef(0);
+  const loyaltyRequestRef = useRef(0);
   const [productionTypes, setProductionTypes] = useState([]);
   const [productionLoading, setProductionLoading] = useState(false);
   const [stopListData, setStopListData] = useState({ items: [] });
   const [stopListLoading, setStopListLoading] = useState(false);
+  const [loyaltyData, setLoyaltyData] = useState(null);
+  const [loyaltyLoading, setLoyaltyLoading] = useState(false);
   const settingsRequestRef = useRef(0);
   const settingsSaveRef = useRef(null);
 
@@ -3813,6 +3899,8 @@ export default function Page() {
       setProductionLoading(false);
       setStopListData({ items: [] });
       setStopListLoading(false);
+      setLoyaltyData(null);
+      setLoyaltyLoading(false);
       setLoading(false);
       return;
     }
@@ -3824,6 +3912,8 @@ export default function Page() {
       setProductionLoading(true);
       setStopListData({ items: [] });
       setStopListLoading(true);
+      setLoyaltyData(null);
+      setLoyaltyLoading(true);
       setLoading(true);
       setRestaurantId(safeRestaurantId);
       return;
@@ -3870,6 +3960,8 @@ export default function Page() {
       setProductionLoading(false);
       setStopListData({ items: [] });
       setStopListLoading(false);
+      setLoyaltyData(null);
+      setLoyaltyLoading(false);
       return;
     }
 
@@ -3917,6 +4009,33 @@ export default function Page() {
     }
   }
 
+  async function loadLoyalty(options = {}) {
+    const silent = Boolean(options.silent);
+    const safeRestaurantId = getSafeRestaurantIdForAuth(authInfo, restaurantId);
+
+    if (!authInfo || !safeRestaurantId || shouldBlockDashboard(authInfo, settings) || safeRestaurantId !== restaurantId) {
+      setLoyaltyData(null);
+      setLoyaltyLoading(false);
+      return;
+    }
+
+    const requestId = loyaltyRequestRef.current + 1;
+    loyaltyRequestRef.current = requestId;
+
+    try {
+      if (!silent) setLoyaltyLoading(true);
+      const requestDate = getQueryDateForPeriod(date, period);
+      const response = await fetch(`/api/loyalty?restaurant_id=${safeRestaurantId}&period=${period}&date=${requestDate}&t=${Date.now()}`, { cache: 'no-store', headers: telegramAuthHeaders() });
+      const data = await response.json();
+      if (loyaltyRequestRef.current !== requestId) return;
+      setLoyaltyData(data?.ok ? data : null);
+    } catch {
+      if (loyaltyRequestRef.current === requestId) setLoyaltyData(null);
+    } finally {
+      if (loyaltyRequestRef.current === requestId) setLoyaltyLoading(false);
+    }
+  }
+
 
   useEffect(() => {
     const next = loadSettings();
@@ -3937,6 +4056,8 @@ export default function Page() {
       setProductionLoading(true);
       setStopListData({ items: [] });
       setStopListLoading(true);
+      setLoyaltyData(null);
+      setLoyaltyLoading(true);
       setLoading(true);
       setRestaurantId(safeRestaurantId);
     }
@@ -3988,11 +4109,18 @@ export default function Page() {
   }, [authInfo, restaurantId, period, date]);
 
   useEffect(() => {
+    if (!authInfo) return;
+    setLoyaltyData(null);
+    loadLoyalty({ silent: false });
+  }, [authInfo, restaurantId, period, date]);
+
+  useEffect(() => {
     if (!authInfo || !settings.autoRefresh) return undefined;
     const id = setInterval(() => {
       loadSummary({ silent: true });
       loadProductionTypes({ silent: true });
       loadStopList({ silent: true });
+      loadLoyalty({ silent: true });
     }, 30000);
     return () => clearInterval(id);
   }, [authInfo, settings.autoRefresh, restaurantId, period, date, summaryContext]);
@@ -4005,6 +4133,8 @@ export default function Page() {
     setProductionLoading(true);
     setStopListData({ items: [] });
     setStopListLoading(true);
+    setLoyaltyData(null);
+    setLoyaltyLoading(true);
     setRestaurantId(nextRestaurantId);
     setPeriod('day');
     setTab(nextTab || 'today');
@@ -4018,6 +4148,8 @@ export default function Page() {
     setProductionLoading(true);
     setStopListData({ items: [] });
     setStopListLoading(true);
+    setLoyaltyData(null);
+    setLoyaltyLoading(true);
     setRestaurantId(nextRestaurantId);
     setLoading(true);
   }
@@ -4029,6 +4161,8 @@ export default function Page() {
     setProductionLoading(true);
     setStopListData({ items: [] });
     setStopListLoading(true);
+    setLoyaltyData(null);
+    setLoyaltyLoading(true);
     setDate(nextDate);
     setLoading(true);
   }
@@ -4050,13 +4184,14 @@ export default function Page() {
     if (tab !== 'control' && !canSeeSection(authInfo, tab)) return <NoAccessScreen authInfo={authInfo} />;
     if (tab === 'reports') return <ReportsScreen summary={summary} period={period} setPeriod={setPeriod} productionTypes={productionTypes} productionLoading={productionLoading} stopListData={stopListData} stopListLoading={stopListLoading} />;
     if (tab === 'waiters') return <WaitersScreen summary={summary} period={period} setPeriod={setPeriod} />;
+    if (tab === 'loyalty') return <LoyaltyScreen loyaltyData={loyaltyData} loyaltyLoading={loyaltyLoading} />;
     if (tab === 'ai') return <AiScreen summary={summary} restaurantId={restaurantId} period={period} date={date} />;
     if (tab === 'analytics') return <AnalyticsScreen summary={summary} />;
     if (tab === 'plan') return <PlanScreen summary={summary} settings={settings} />;
     if (tab === 'risks') return <RisksScreen summary={summary} />;
     if (tab === 'control') return <ControlScreen settings={settings} setSettings={setSettings} persistSettings={persistDashboardSettings} summary={summary} reload={loadSummary} authInfo={authInfo} />;
     return <TodayScreen summary={summary} settings={settings} setTab={setTab} period={period} setPeriod={setPeriod} productionTypes={productionTypes} productionLoading={productionLoading} />;
-  }, [tab, summary, loading, error, period, settings, restaurantId, date, authInfo, productionTypes, productionLoading, stopListData, stopListLoading]);
+  }, [tab, summary, loading, error, period, settings, restaurantId, date, authInfo, productionTypes, productionLoading, stopListData, stopListLoading, loyaltyData, loyaltyLoading]);
 
   const isOwnerConsole = isPlatformOwnerUser(authInfo) && tab === 'platform';
   const isClientConsole = isBusinessOwnerConsoleUser(authInfo) && tab === 'client';
