@@ -1133,8 +1133,9 @@ function StopListBlock({ stopListData, loading = false }) {
               <small>{item.category || 'Меню'} · {item.startedAtText || item.businessDate || 'сегодня'}</small>
               <b>{item.itemName || item.name}</b>
               <p>{item.reason || item.durationText || 'Позиция сейчас недоступна для продажи.'}</p>
+              {item.durationText ? <p>В стопе: {item.durationText}</p> : null}
             </div>
-            <strong>{item.estimatedLossText || money(item.estimatedLoss || 0)}</strong>
+            <strong>{item.lossStatus === 'no_history' ? 'Потери: на проверке' : `Потери ≈ ${item.estimatedLossText || money(item.estimatedLoss || 0)}`}</strong>
           </div>
         ))}
       </div>
