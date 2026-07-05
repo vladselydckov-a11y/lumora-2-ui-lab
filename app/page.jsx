@@ -1083,8 +1083,16 @@ function MenuAbcBlock({ summary }) {
 function StopListBlock({ stopListData, loading = false }) {
   const items = Array.isArray(stopListData?.items) ? stopListData.items : [];
   const activeItems = items.filter((item) => item.status !== 'resolved');
+  const seenStopListKeys = new Set();
+  const dedupedStopListItems = activeItems.filter((item, index) => {
+    const rawKey = item?.item_id || item?.product_id || item?.product_name || item?.item_name || item?.name || item?.itemName || `row-${index}`;
+    const key = String(rawKey).trim().toLowerCase();
+    if (seenStopListKeys.has(key)) return false;
+    seenStopListKeys.add(key);
+    return true;
+  });
   const totalLoss = Number(stopListData?.totalLoss || 0);
-  const criticalCount = activeItems.filter((item) => item.level === 'bad' || Number(item.estimatedLoss || 0) >= 5000).length;
+  const criticalCount = dedupedStopListItems.filter((item) => item.level === 'bad' || Number(item.estimatedLoss || 0) >= 5000).length;
 
   if (loading && !items.length) {
     return (
@@ -1094,7 +1102,7 @@ function StopListBlock({ stopListData, loading = false }) {
     );
   }
 
-  if (!items.length) {
+  if (!dedupedStopListItems.length) {
     return (
       <Section title="Стоп-лист" subtitle="что сейчас не продаётся и сколько может теряться" className="stop-list-panel">
         <div className="stop-summary good">
@@ -1113,13 +1121,13 @@ function StopListBlock({ stopListData, loading = false }) {
       <div className="stop-summary danger">
         <span>🔥</span>
         <div>
-          <b>Сейчас нет в наличии: {activeItems.length}</b>
+          <b>Сейчас нет в наличии: {dedupedStopListItems.length}</b>
           <p>Потери ≈ {stopListData?.totalLossText || money(totalLoss)} · критичных позиций: {criticalCount}</p>
         </div>
       </div>
 
       <div className="stop-list-items">
-        {activeItems.slice(0, 8).map((item, index) => (
+        {dedupedStopListItems.slice(0, 8).map((item, index) => (
           <div className={`stop-row ${item.level || 'warn'}`} key={item.id || `${item.itemName}-${index}`}>
             <div>
               <small>{item.category || 'Меню'} · {item.startedAtText || item.businessDate || 'сегодня'}</small>
