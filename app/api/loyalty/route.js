@@ -85,71 +85,105 @@ function restaurantFilterQuery(restaurantId) {
   return `restaurant_id=eq.${enc(restaurantId)}`;
 }
 
-async function fetchRows(table, { restaurantId, startDate, endDate }) {
-  const withDate =
-    `/rest/v1/${table}?select=*&business_date=gte.${enc(startDate)}&business_date=lte.${enc(endDate)}&${restaurantFilterQuery(restaurantId)}&limit=5000`;
-  const withoutDate =
-    `/rest/v1/${table}?select=*&${restaurantFilterQuery(restaurantId)}&limit=5000`;
+async function fetchBonusPaymentRows({ restaurantId, startDate, endDate }) {
+  const path =
+    `/rest/v1/loyalty_bonus_payments_daily?select=id,business_id,business_date,restaurant_id,store_name,pay_type_name,bonus_sum,orders_count,guests_count,loaded_at` +
+    `&business_date=gte.${enc(startDate)}&business_date=lte.${enc(endDate)}&${restaurantFilterQuery(restaurantId)}&order=business_date.asc&limit=5000`;
 
-  return supabaseFetch(withDate)
-    .catch(() => supabaseFetch(withoutDate))
-    .catch(() => []);
+  return supabaseFetch(path).catch(() => []);
 }
 
-function groupCards(rows, programs = []) {
+function rowBonusSum(row) {
+  return toNumber(row?.bonusSum ?? row?.bonus_sum);
+}
+
+function rowOrdersCount(row) {
+  return toNumber(row?.ordersCount ?? row?.orders_count);
+}
+
+function rowGuestsCount(row) {
+  return toNumber(row?.guestsCount ?? row?.guests_count);
+}
+
+function summarizeRows(rows, keyGetter, labelGetter, sortMode = 'bonus') {
   const map = new Map();
-  const programNames = new Map(
-    (Array.isArray(programs) ? programs : [])
-      .map((item) => [
-        String(item?.id || item?.program_id || item?.loyalty_program_id || '').trim(),
-        String(item?.name || item?.program_name || '').trim()
-      ])
-      .filter(([key, value]) => key && value)
-  );
 
   for (const row of Array.isArray(rows) ? rows : []) {
-    const programId = String(row?.program_id || row?.loyalty_program_id || '').trim();
-    const programName = programNames.get(programId);
-    const typeName = String(row?.card_type_name || row?.cardTypeName || row?.type || programName || 'Карты лояльности').trim();
-    const cardName = String(row?.card_name || row?.cardName || '').trim();
-    const current = map.get(typeName) || {
-      key: typeName.toLowerCase(),
-      name: typeName,
-      orders: 0,
-      revenue: 0,
-      discounts: 0,
-      bonuses: 0,
-      cardNames: new Set()
+    const key = keyGetter(row);
+    const current = map.get(key) || {
+      key,
+      name: labelGetter(row),
+      bonusSum: 0,
+      ordersCount: 0,
+      guestsCount: 0
     };
 
-    current.orders += toNumber(row?.orders_count ?? row?.orders ?? row?.checks_count ?? row?.checks ?? 0);
-    current.revenue += toNumber(row?.revenue);
-    current.discounts += toNumber(row?.discount_sum ?? row?.discounts);
-    current.bonuses += toNumber(row?.bonus_sum ?? row?.bonuses);
-    if (cardName) current.cardNames.add(cardName);
-
-    map.set(typeName, current);
+    current.bonusSum += rowBonusSum(row);
+    current.ordersCount += rowOrdersCount(row);
+    current.guestsCount += rowGuestsCount(row);
+    map.set(key, current);
   }
 
-  return [...map.values()]
+  const summarized = [...map.values()]
     .map((item) => ({
       ...item,
-      revenueText: formatMoney(item.revenue),
-      discountsText: formatMoney(item.discounts),
-      bonusesText: formatMoney(item.bonuses),
-      cardNames: [...item.cardNames].slice(0, 12)
-    }))
-    .sort((a, b) => b.revenue - a.revenue);
+      bonusSum: Math.round(item.bonusSum * 100) / 100,
+      bonusSumText: formatMoney(item.bonusSum),
+      ordersCount: Math.round(item.ordersCount),
+      guestsCount: Math.round(item.guestsCount)
+    }));
+
+  if (sortMode === 'date') return summarized.sort((a, b) => String(a.key).localeCompare(String(b.key)));
+  return summarized.sort((a, b) => b.bonusSum - a.bonusSum);
 }
 
-function normalizeCustomers(rows) {
+function normalizeRows(rows) {
   return (Array.isArray(rows) ? rows : []).map((row) => ({
-    id: row?.id || row?.customer_id || row?.phone || row?.name,
-    name: row?.name || row?.customer_name || 'Клиент',
-    orders: toNumber(row?.orders_count ?? row?.orders),
-    revenue: toNumber(row?.revenue),
-    revenueText: formatMoney(row?.revenue)
+    id: row?.id,
+    businessId: row?.business_id,
+    businessDate: row?.business_date,
+    restaurantId: row?.restaurant_id,
+    storeName: row?.store_name || row?.restaurant_id || 'Ресторан',
+    payTypeName: row?.pay_type_name || 'Бонусная карта',
+    bonusSum: Math.round(toNumber(row?.bonus_sum) * 100) / 100,
+    bonusSumText: formatMoney(row?.bonus_sum),
+    ordersCount: Math.round(toNumber(row?.orders_count)),
+    guestsCount: Math.round(toNumber(row?.guests_count)),
+    loadedAt: row?.loaded_at
   }));
+}
+
+function buildBonusPayments(rows) {
+  const normalizedRows = normalizeRows(rows);
+  const totals = normalizedRows.reduce(
+    (acc, row) => ({
+      bonusSum: acc.bonusSum + toNumber(row.bonusSum),
+      ordersCount: acc.ordersCount + toNumber(row.ordersCount),
+      guestsCount: acc.guestsCount + toNumber(row.guestsCount)
+    }),
+    { bonusSum: 0, ordersCount: 0, guestsCount: 0 }
+  );
+
+  return {
+    rows: normalizedRows,
+    totals: {
+      bonusSum: Math.round(totals.bonusSum * 100) / 100,
+      bonusSumText: formatMoney(totals.bonusSum),
+      ordersCount: Math.round(totals.ordersCount),
+      guestsCount: Math.round(totals.guestsCount)
+    },
+    byRestaurant: summarizeRows(
+      normalizedRows,
+      (row) => row.restaurantId || row.storeName,
+      (row) => row.storeName || row.restaurantId || 'Ресторан'
+    ),
+    byDay: summarizeRows(
+      normalizedRows,
+      (row) => row.businessDate,
+      (row) => row.businessDate,
+      'date'
+    )
+  };
 }
 
 export async function GET(request) {
@@ -158,15 +192,12 @@ export async function GET(request) {
   const period = String(searchParams.get('period') || 'day').trim().toLowerCase();
   const date = searchParams.get('date') || '';
   const range = resolvePeriod({ period: ['day', 'week', 'month'].includes(period) ? period : 'day', date });
-
-  const [programRows, customerRows, salesRows] = await Promise.all([
-    fetchRows('loyalty_programs', { restaurantId, startDate: range.startDate, endDate: range.endDate }),
-    fetchRows('loyalty_customers', { restaurantId, startDate: range.startDate, endDate: range.endDate }),
-    fetchRows('loyalty_sales_daily', { restaurantId, startDate: range.startDate, endDate: range.endDate })
-  ]);
-
-  const customers = normalizeCustomers(customerRows);
-  const showCustomersBlock = customers.length > 1;
+  const rows = await fetchBonusPaymentRows({
+    restaurantId,
+    startDate: range.startDate,
+    endDate: range.endDate
+  });
+  const bonusPayments = buildBonusPayments(rows);
 
   return NextResponse.json({
     ok: true,
@@ -174,11 +205,8 @@ export async function GET(request) {
     period: range.period,
     startDate: range.startDate,
     endDate: range.endDate,
-    programsCount: Array.isArray(programRows) ? programRows.length : 0,
-    cards: groupCards(salesRows, programRows),
-    customers: showCustomersBlock ? customers : [],
-    customersCount: customers.length,
-    showCustomersBlock,
-    hideCustomersBlock: !showCustomersBlock
+    hasBonusPaymentsData: bonusPayments.rows.length > 0,
+    bonusPayments,
+    source: 'iiko OLAP SALES, поле PayTypes = Бонусная карта 96 Азиаток (iikocard)'
   });
 }
