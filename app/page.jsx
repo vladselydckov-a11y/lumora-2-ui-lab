@@ -1093,6 +1093,22 @@ function StopListBlock({ stopListData, loading = false }) {
   });
   const totalLoss = Number(stopListData?.totalLoss || 0);
   const criticalCount = dedupedStopListItems.filter((item) => item.level === 'bad' || Number(item.estimatedLoss || 0) >= 5000).length;
+  const stopDurationText = (item) => {
+    const minutes = Number(item?.minutesInStop || 0);
+    const startedAt = item?.startedAt || item?.dateAdd || item?.loadedAt;
+    if (minutes > 43200 && startedAt) {
+      const date = new Date(startedAt);
+      if (!Number.isNaN(date.getTime())) {
+        return `В стопе с ${date.toLocaleDateString('ru-RU')}`;
+      }
+    }
+    return item?.durationText ? `В стопе: ${item.durationText}` : '';
+  };
+  const stopLossText = (item) => (
+    Number(item?.estimatedLoss || 0) === 0 && item?.lossStatus === 'no_history'
+      ? 'Потери: на проверке'
+      : `Потери ≈ ${item?.estimatedLossText || money(item?.estimatedLoss || 0)}`
+  );
 
   if (loading && !items.length) {
     return (
@@ -1127,17 +1143,20 @@ function StopListBlock({ stopListData, loading = false }) {
       </div>
 
       <div className="stop-list-items">
-        {dedupedStopListItems.slice(0, 8).map((item, index) => (
-          <div className={`stop-row ${item.level || 'warn'}`} key={item.id || `${item.itemName}-${index}`}>
-            <div>
-              <small>{item.category || 'Меню'} · {item.startedAtText || item.businessDate || 'сегодня'}</small>
-              <b>{item.itemName || item.name}</b>
-              <p>{item.reason || item.durationText || 'Позиция сейчас недоступна для продажи.'}</p>
-              {item.durationText ? <p>В стопе: {item.durationText}</p> : null}
+        {dedupedStopListItems.slice(0, 8).map((item, index) => {
+          const durationText = stopDurationText(item);
+          return (
+            <div className={`stop-row ${item.level || 'warn'}`} key={item.id || `${item.itemName}-${index}`}>
+              <div>
+                <small>{item.category || 'Меню'} · {item.startedAtText || item.businessDate || 'сегодня'}</small>
+                <b>{item.itemName || item.name}</b>
+                <p>{item.reason || item.durationText || 'Позиция сейчас недоступна для продажи.'}</p>
+                {durationText ? <p>{durationText}</p> : null}
+              </div>
+              <strong>{stopLossText(item)}</strong>
             </div>
-            <strong>{item.lossStatus === 'no_history' ? 'Потери: на проверке' : `Потери ≈ ${item.estimatedLossText || money(item.estimatedLoss || 0)}`}</strong>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <p className="soft-text">Источник: таблица stop_list_items. КЛИК показывает этот блок только по реальным строкам из iiko/n8n или ручного ввода, без выдуманных стоп-позиций.</p>
